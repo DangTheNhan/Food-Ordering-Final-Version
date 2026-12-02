@@ -72,11 +72,11 @@ export function CheckoutScreen({ navigation }) {
       <Totals quote={priced.quote} />
       <Button title="Thử nhận kết quả đặt đơn" testID="retry-order-create" disabled={action.busy}
         onPress={() => place(priced.payload, priced.quote, priced.version)} />
-      <Button outline title="Xem lịch sử đơn" onPress={() => navigation.navigate('CustomerOrderHistory')} />
+      <Button outline title="Xem lịch sử đơn" onPress={() => navigation.navigate('MainTabs', { screen: 'CustomerOrderHistory' })} />
     </> : <Status resource={resource}>{({ cart, addresses }) => {
       if (!cart.items.length) return <>
         <Muted>Giỏ đang trống. Xem lịch sử nếu bạn vừa gửi đơn.</Muted>
-        <Button outline title="Xem lịch sử đơn" onPress={() => navigation.navigate('CustomerOrderHistory')} />
+        <Button outline title="Xem lịch sử đơn" onPress={() => navigation.navigate('MainTabs', { screen: 'CustomerOrderHistory' })} />
       </>;
       const address = addresses.rows.find(row => row.id === addressId)
         ?? addresses.rows.find(row => row.id === addresses.defaultId) ?? addresses.rows[0];

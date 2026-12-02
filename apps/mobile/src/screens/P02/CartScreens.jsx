@@ -42,7 +42,7 @@ export function CartScreen({ navigation }) {
     <Status resource={resource}>{data => {
       const { cart, shop, foods } = data;
       if (!cart.items.length) return <><Heading>Giỏ đang trống</Heading>
-        <Button title="Chọn món" onPress={() => navigation.popToTop()} /></>;
+        <Button title="Chọn món" onPress={() => navigation.navigate('customerHome')} /></>;
       const { subtotal, valid, quantities } = cartTotals(data);
       return <>
         <Heading>{shop?.name || 'Quán không còn hoạt động'}</Heading>
@@ -82,6 +82,7 @@ export function CustomerAccountScreen({ navigation }) {
     <Heading>{session.profile.displayName}</Heading>
     <Card><Muted>{session.user.email}</Muted><Muted>{session.profile.phone || 'Chưa cập nhật số điện thoại'}</Muted></Card>
     <Tile title="Chỉnh sửa hồ sơ" testID="profile-edit" onPress={() => navigation.navigate('EditProfile')} />
+    <Tile title="Món yêu thích" onPress={() => navigation.navigate('CustomerFavorites')} />
     <Tile title="Sổ địa chỉ" testID="open-addresses" onPress={() => navigation.navigate('CustomerAddresses')} />
     {session.user.providerData?.some(provider => provider.providerId === 'password') ?
       <Tile title="Đổi mật khẩu" testID="open-change-password" onPress={() => navigation.navigate('ChangePassword')} /> : null}

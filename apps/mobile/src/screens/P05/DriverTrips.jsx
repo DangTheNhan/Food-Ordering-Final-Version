@@ -23,8 +23,7 @@ function TripFeed({ navigation, finished, changeTab }) {
   return <LiveList feed={feed} empty={finished ? 'Chưa có chuyến đã giao.' : 'Chưa có chuyến đang được phân công.'} testID="driver-trips"
     header={<Card>
       <Heading>Khu vực Tài xế</Heading>
-      <Button outline title="Thông báo" testID="open-inbox" onPress={() => navigation.navigate('NotificationInbox')} />
-      <Button outline title="Hồ sơ và bảo mật" testID="open-profile" onPress={() => navigation.navigate('Profile')} />
+      <Muted>Theo dõi chuyến được phân công và cập nhật trạng thái giao hàng.</Muted>
       <Row>
         <Choice title="Đang xử lý" selected={!finished} onPress={() => changeTab(false)} />
         <Choice title="Đã giao" selected={finished} onPress={() => changeTab(true)} />

@@ -49,7 +49,7 @@ test('AI menu requires confirmation before replacing a cart from a different sho
   await invocation(tree, 'confirm-assistant-cart', 'onPress');
   expect(customerData.mutate).toHaveBeenCalledWith('demo-account', 'put', '/me/cart',
     { shopId: 'shop1', expectedCartVersion: 7, items: [{ foodId: 'rice', quantity: 1, optionIds: [] }] }, expect.any(String));
-  expect(navigation.navigate).toHaveBeenCalledWith('CustomerCart');
+  expect(navigation.navigate).toHaveBeenCalledWith('MainTabs', { screen: 'CustomerCart' });
 });
 
 test('review insights show the true shortfall when the sample is too small', async () => {

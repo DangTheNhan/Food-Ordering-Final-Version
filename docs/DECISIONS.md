@@ -56,6 +56,7 @@ Ngày khởi tạo: 2026-11-03. `CONFIRMED_USER` là yêu cầu/xác nhận từ
 | D50 | IMPLEMENTED_LOCAL | Trang báo cáo theo ngày có thể chỉ tải danh sách đơn khi đã có cursor | App giữ tổng lấy ở trang đầu. API mặc định vẫn trả tổng cho client cũ. P08 đo và kiểm thử cả hai chế độ |
 | D51 | CONFIRMED_USER | Giữ Firebase Spark và triển khai Express staging trên hosting miễn phí | Chọn Render Free tại Singapore. Đã chuẩn bị cấu hình deploy riêng. Kiểm chứng API sau khi kết nối repo và danh tính staging |
 | D52 | CONFIRMED_USER | 2026-11-27: Chạy kiểm thử và demo đa thiết bị bằng 3 Android Emulator (`Pixel_9`, `Pixel_9_2`, `Pixel_9_3`, API 37 + Google Play Services), không dùng máy vật lý | Xác nhận của người dùng cho phạm vi kiểm thử/diễn tập trên máy hiện tại. Mọi biên bản và video vẫn ghi nhãn trung thực môi trường máy ảo và tọa độ GPS mô phỏng (`adb emu geo fix`) |
+| D53 | IMPLEMENTED_LOCAL | 2026-12-02: Bổ sung Bottom Tab Navigator theo vai trò, banner/badge thông báo realtime trong app, tích hợp Google Sign-In (`@react-native-google-signin/google-signin` đọc `default_web_client_id`), và sửa thuật toán khớp từ khóa/dự phòng cho Trợ lý chọn món (giữ Ollama local) | Khắc phục 4 mục góp ý kiểm thử giao diện & nghiệp vụ mà không đổi hợp đồng API/Firestore hay thêm backend mới; Google Sign-In staging cần bật nhà cung cấp Google trên Firebase Console rồi tải lại `google-services.json` (2 SHA-1 debug/release đã đăng ký sẵn) |
 
 ## Quy tắc thay đổi
 

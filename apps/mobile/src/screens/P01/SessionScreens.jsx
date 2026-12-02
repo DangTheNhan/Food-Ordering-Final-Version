@@ -4,6 +4,7 @@ import {
   ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Theme } from '../../theme';
 import { AuthService } from '../../services/AuthService';
 import { ProfileService } from '../../services/ProfileService';
@@ -85,6 +86,17 @@ export function LoginScreen({ navigation }) {
       if (!email.trim() || !password) { throw new Error('Nhập email và mật khẩu để tiếp tục.'); }
       return AuthService.login(email, password);
     })} />
+    <View style={styles.orRow}>
+      <View style={styles.orLine} />
+      <Text style={styles.orText}>hoặc</Text>
+      <View style={styles.orLine} />
+    </View>
+    <Pressable testID="login-google" accessibilityRole="button" accessibilityLabel="Tiếp tục với Google"
+      disabled={task.busy} onPress={() => task.run(() => AuthService.loginWithGoogle())}
+      style={({ pressed }) => [styles.googleButton, task.busy && styles.disabled, pressed && styles.pressed]}>
+      <Ionicons name="logo-google" size={20} color="#DB4437" />
+      <Text style={styles.googleButtonText}>Tiếp tục với Google</Text>
+    </Pressable>
     <Button title="Quên mật khẩu?" secondary onPress={() => navigation.navigate('ResetPassword')} />
     <View style={styles.divider} />
     <Text style={styles.body}>Chưa có tài khoản?</Text>
@@ -237,6 +249,15 @@ const styles = StyleSheet.create({
   buttonText: { color: '#fff', fontWeight: '700', fontSize: 16 }, secondaryButtonText: { color: Theme.colors.primary },
   pressed: { opacity: 0.8 }, disabled: { opacity: 0.55 }, notice: { color: '#ad2639', lineHeight: 22, marginBottom: 16 }, success: { color: '#256b43' },
   divider: { height: 1, backgroundColor: Theme.colors.border, marginVertical: 18 },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 6 },
+  orLine: { flex: 1, height: 1, backgroundColor: Theme.colors.border },
+  orText: { color: '#7a7a85', fontSize: 13, fontWeight: '600' },
+  googleButton: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
+    backgroundColor: '#fff', borderWidth: 1, borderColor: '#d9d9e0',
+    borderRadius: Theme.radius.standard, minHeight: 54, paddingHorizontal: 16, marginBottom: 12,
+  },
+  googleButtonText: { color: '#22222b', fontWeight: '700', fontSize: 16 },
   card: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e9e9ed', borderRadius: Theme.radius.large, padding: 22, marginBottom: 24 },
   cardTitle: { fontSize: 20, fontWeight: '700', color: '#22222b', marginBottom: 12 },
   body: { fontSize: 15, lineHeight: 23, color: '#62626b', marginBottom: 14 },

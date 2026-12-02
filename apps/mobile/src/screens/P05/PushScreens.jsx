@@ -9,19 +9,26 @@ import { activatePushSession, messagingFor, notificationPermission, syncPushDevi
 import { navigationRef } from '../../navigation/navigationRef';
 import { Button, Card, Heading, Label, Muted, Notice, Page, useAction } from '../P02/CustomerUI';
 
-export function PushBridge({ uid, enabled }) {
+export function PushBridge({ uid, enabled, onForegroundPush }) {
   const optedIn = useRef(enabled);
+  const askedPermission = useRef(false);
+  const foregroundHandler = useRef(onForegroundPush);
   useEffect(() => { optedIn.current = enabled; }, [enabled]);
-  useEffect(() => { activatePushSession(uid); }, [uid]);
+  useEffect(() => { foregroundHandler.current = onForegroundPush; }, [onForegroundPush]);
+  useEffect(() => { activatePushSession(uid); askedPermission.current = false; }, [uid]);
   useEffect(() => {
     const messaging = messagingFor(uid);
     if (!messaging) return;
     let mounted = true;
     const alive = () => mounted;
-    const sync = token => { syncPushDevice(uid, { token, enabled, alive }).catch(() => {}); };
-    const tokenSub = onTokenRefresh(messaging, sync);
-    const activeSub = AppState.addEventListener('change', state => { if (state === 'active') sync(); });
-    sync();
+    const sync = (token, requestPermission = false) => {
+      syncPushDevice(uid, { token, enabled, requestPermission, alive }).catch(() => {});
+    };
+    const tokenSub = onTokenRefresh(messaging, token => sync(token, false));
+    const activeSub = AppState.addEventListener('change', state => { if (state === 'active') sync(undefined, false); });
+    const shouldAsk = Boolean(enabled && !askedPermission.current);
+    if (shouldAsk) askedPermission.current = true;
+    sync(undefined, shouldAsk);
     return () => { mounted = false; tokenSub(); activeSub.remove(); };
   }, [uid, enabled]);
 
@@ -53,6 +60,10 @@ export function PushBridge({ uid, enabled }) {
       if (!mounted || !optedIn.current || !id || shown.has(id)) return;
       shown.add(id);
       if (shown.size > 80) shown.delete(shown.values().next().value);
+      if (foregroundHandler.current) {
+        foregroundHandler.current({ eventId: id, orderId: message.data?.orderId });
+        return;
+      }
       Alert.alert('Có cập nhật đơn hàng', 'Mở ứng dụng để xem chi tiết.', [
         { text: 'Để sau', style: 'cancel' }, { text: 'Mở', onPress: () => open(message) },
       ]);
@@ -99,6 +110,6 @@ export function NotificationSettings({ navigation }) {
       {permission !== 'local' ? <Button outline title="Mở cài đặt thiết bị" onPress={() => action.run(() => Linking.openSettings())} /> : null}
     </Card>
     <Notice>{action.message}</Notice>
-    <Button outline title="Mở hộp thư trong app" onPress={() => navigation.navigate('NotificationInbox')} />
+    <Button outline title="Mở hộp thư trong app" onPress={() => navigation.navigate('MainTabs', { screen: 'NotificationInbox' })} />
   </Page>;
 }

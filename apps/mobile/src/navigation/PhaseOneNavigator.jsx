@@ -1,12 +1,15 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSession } from '../auth/SessionContext';
 import {
   ChangePasswordScreen, EditProfileScreen, LoginScreen, ProfileScreen,
   RegisterScreen, ResetPasswordScreen, RoleHomeScreen, SessionGateScreen, VerifyEmailScreen,
 } from '../screens/P01/SessionScreens';
 import { Theme } from '../theme';
+import { palette } from '../screens/P02/CustomerUI';
 import { CustomerHome, FavoritesScreen, FoodScreen, MenuScreen, ShopScreen } from '../screens/P02/CatalogScreens';
 import { CartScreen, CustomerAccountScreen } from '../screens/P02/CartScreens';
 import { AddressFormScreen, AddressesScreen, HelpScreen, SettingsScreen } from '../screens/P02/AccountScreens';
@@ -19,13 +22,107 @@ import { AdminUser, AdminUsers, ApproveDriver } from '../screens/P04/AdminScreen
 import { NotificationInbox, OrderChatScreen } from '../screens/P05/ChatInboxScreens';
 import { DriverOrderDetail, DriverTrips } from '../screens/P05/DriverTrips';
 import { DeliveryTrackingScreen } from '../screens/P06/DeliveryTrackingScreen';
-import { NotificationSettings, PushBridge } from '../screens/P05/PushScreens';
+import { NotificationSettings } from '../screens/P05/PushScreens';
+import { NotificationProvider, useNotifications } from '../screens/P05/NotificationCenter';
 import { MenuAssistant } from '../screens/P07/MenuAssistant';
 import { ReviewInsights } from '../screens/P07/ReviewInsights';
 import { navigationRef } from './navigationRef';
 
 const Stack = createNativeStackNavigator();
-const titles = { customer: 'Tài khoản khách hàng', merchant: 'Tài khoản nhà hàng', driver: 'Tài khoản tài xế', admin: 'Tài khoản quản trị' };
+const Tab = createBottomTabNavigator();
+const titles = { customer: 'FoodOrderNext', merchant: 'Tài khoản nhà hàng', driver: 'Tài khoản tài xế', admin: 'Tài khoản quản trị' };
+
+const tabIcons = {
+  home: ['storefront', 'storefront-outline'],
+  cart: ['cart', 'cart-outline'],
+  orders: ['receipt', 'receipt-outline'],
+  inbox: ['notifications', 'notifications-outline'],
+  profile: ['person', 'person-outline'],
+  trips: ['bicycle', 'bicycle-outline'],
+  users: ['people', 'people-outline'],
+};
+
+function renderTabIcon(kind) {
+  const [active, inactive] = tabIcons[kind];
+  return ({ focused, color, size }) => <Ionicons name={focused ? active : inactive} size={size} color={color} />;
+}
+
+const tabScreenOptions = {
+  headerTintColor: palette.orange,
+  headerShadowVisible: false,
+  headerStyle: { backgroundColor: palette.light },
+  headerTitleStyle: { fontWeight: '800', color: palette.ink },
+  tabBarActiveTintColor: palette.orange,
+  tabBarInactiveTintColor: palette.muted,
+  tabBarStyle: {
+    backgroundColor: '#FFFFFF',
+    borderTopColor: palette.border,
+    borderTopWidth: 1,
+    height: 62,
+    paddingTop: 6,
+    paddingBottom: 6,
+  },
+  tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+  tabBarBadgeStyle: { backgroundColor: '#D93025', color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
+};
+
+function unreadBadge(count) {
+  if (!count) return undefined;
+  return count >= 20 ? '20+' : count;
+}
+
+function CustomerTabs() {
+  const { unreadCount } = useNotifications();
+  return <Tab.Navigator screenOptions={tabScreenOptions}>
+    <Tab.Screen name="customerHome" component={CustomerHome}
+      options={{ title: 'FoodOrderNext', tabBarLabel: 'Trang chủ', tabBarButtonTestID: 'tab-home', tabBarIcon: renderTabIcon('home') }} />
+    <Tab.Screen name="CustomerCart" component={CartScreen}
+      options={{ title: 'Giỏ hàng', tabBarLabel: 'Giỏ hàng', tabBarButtonTestID: 'open-cart', tabBarIcon: renderTabIcon('cart') }} />
+    <Tab.Screen name="CustomerOrderHistory" component={OrderHistoryScreen}
+      options={{ title: 'Đơn hàng', tabBarLabel: 'Đơn hàng', tabBarButtonTestID: 'open-order-history', tabBarIcon: renderTabIcon('orders') }} />
+    <Tab.Screen name="NotificationInbox" component={NotificationInbox}
+      options={{
+        title: 'Thông báo', tabBarLabel: 'Thông báo', tabBarButtonTestID: 'open-inbox',
+        tabBarIcon: renderTabIcon('inbox'), tabBarBadge: unreadBadge(unreadCount),
+      }} />
+    <Tab.Screen name="Profile" component={CustomerAccountScreen}
+      options={{ title: 'Hồ sơ', tabBarLabel: 'Hồ sơ', tabBarButtonTestID: 'open-profile', tabBarIcon: renderTabIcon('profile') }} />
+  </Tab.Navigator>;
+}
+
+function OperatorTabs() {
+  const { profile } = useSession();
+  const { unreadCount } = useNotifications();
+  const admin = profile.role === 'admin';
+  return <Tab.Navigator screenOptions={tabScreenOptions}>
+    <Tab.Screen name={`${profile.role}Home`} component={OperationsHome}
+      options={{ title: titles[profile.role], tabBarLabel: 'Vận hành', tabBarButtonTestID: 'tab-home', tabBarIcon: renderTabIcon('home') }} />
+    {admin ? <Tab.Screen name="AdminUsers" component={AdminUsers}
+      options={{ title: 'Tài khoản', tabBarLabel: 'Tài khoản', tabBarButtonTestID: 'open-admin-users', tabBarIcon: renderTabIcon('users') }} /> : null}
+    <Tab.Screen name="NotificationInbox" component={NotificationInbox}
+      options={{
+        title: 'Thông báo', tabBarLabel: 'Thông báo', tabBarButtonTestID: 'open-inbox',
+        tabBarIcon: renderTabIcon('inbox'), tabBarBadge: unreadBadge(unreadCount),
+      }} />
+    <Tab.Screen name="Profile" component={ProfileScreen}
+      options={{ title: 'Hồ sơ', tabBarLabel: 'Hồ sơ', tabBarButtonTestID: 'open-profile', tabBarIcon: renderTabIcon('profile') }} />
+  </Tab.Navigator>;
+}
+
+function DriverTabs() {
+  const { unreadCount } = useNotifications();
+  return <Tab.Navigator screenOptions={tabScreenOptions}>
+    <Tab.Screen name="driverHome" component={DriverTrips}
+      options={{ title: titles.driver, tabBarLabel: 'Chuyến giao', tabBarButtonTestID: 'tab-home', tabBarIcon: renderTabIcon('trips') }} />
+    <Tab.Screen name="NotificationInbox" component={NotificationInbox}
+      options={{
+        title: 'Thông báo', tabBarLabel: 'Thông báo', tabBarButtonTestID: 'open-inbox',
+        tabBarIcon: renderTabIcon('inbox'), tabBarBadge: unreadBadge(unreadCount),
+      }} />
+    <Tab.Screen name="Profile" component={ProfileScreen}
+      options={{ title: 'Hồ sơ', tabBarLabel: 'Hồ sơ', tabBarButtonTestID: 'open-profile', tabBarIcon: renderTabIcon('profile') }} />
+  </Tab.Navigator>;
+}
 
 export function PhaseOneNavigator() {
   const session = useSession();
@@ -38,18 +135,21 @@ export function PhaseOneNavigator() {
   const admin = ready && session.profile.role === 'admin';
   const operator = admin || (ready && session.profile.role === 'merchant');
   const driver = ready && session.profile.role === 'driver';
-  const Home = customer ? CustomerHome : operator ? OperationsHome : driver ? DriverTrips : RoleHomeScreen;
+  const MainTabs = customer ? CustomerTabs : operator ? OperatorTabs : driver ? DriverTabs : RoleHomeScreen;
   const navKey = ready ? `${session.user.uid}:${session.profile.role}` : 'signed-out';
-  return <><NavigationContainer ref={navigationRef}>
-    <Stack.Navigator screenOptions={{ headerTintColor: Theme.colors.primary, headerShadowVisible: false,
-      headerStyle: { backgroundColor: Theme.colors.background.light }, headerBackButtonDisplayMode: 'minimal' }}>
+
+  const tree = <NavigationContainer ref={navigationRef}>
+    <Stack.Navigator screenOptions={{
+      headerTintColor: Theme.colors.primary,
+      headerShadowVisible: false,
+      headerStyle: { backgroundColor: palette.light },
+      headerTitleStyle: { fontWeight: '800', color: palette.ink },
+      headerBackButtonDisplayMode: 'minimal',
+    }}>
       <Stack.Group navigationKey={navKey}>
       {ready ? <>
-        <Stack.Screen name={`${session.profile.role}Home`} component={Home}
-          options={{ title: customer ? 'FoodOrderNext' : titles[session.profile.role] }} />
-        <Stack.Screen name="Profile" component={customer ? CustomerAccountScreen : ProfileScreen} options={{ title: 'Hồ sơ' }} />
+        <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
         <Stack.Screen name="OrderChat" component={OrderChatScreen} options={{ title: 'Tin nhắn' }} />
-        <Stack.Screen name="NotificationInbox" component={NotificationInbox} options={{ title: 'Thông báo' }} />
         <Stack.Screen name="NotificationSettings" component={NotificationSettings} options={{ title: 'Cài đặt thông báo' }} />
         {driver ? <Stack.Screen name="DriverOrderDetail" component={DriverOrderDetail} options={{ title: 'Chi tiết chuyến' }} /> : null}
         {customer ? <>
@@ -58,10 +158,8 @@ export function PhaseOneNavigator() {
           <Stack.Screen name="MenuAssistant" component={MenuAssistant} options={{ title: 'Trợ lý chọn món' }} />
           <Stack.Screen name="Food" component={FoodScreen} options={{ title: 'Chi tiết món' }} />
           <Stack.Screen name="CustomerFavorites" component={FavoritesScreen} options={{ title: 'Yêu thích' }} />
-          <Stack.Screen name="CustomerCart" component={CartScreen} options={{ title: 'Giỏ hàng' }} />
           <Stack.Screen name="CheckoutDraft" component={CheckoutScreen} options={{ title: 'Thanh toán COD' }} />
           <Stack.Screen name="CustomerOrderSuccess" component={OrderSuccessScreen} options={{ title: 'Đã gửi đơn' }} />
-          <Stack.Screen name="CustomerOrderHistory" component={OrderHistoryScreen} options={{ title: 'Đơn hàng' }} />
           <Stack.Screen name="CustomerOrderDetail" component={OrderDetailScreen} options={{ title: 'Chi tiết đơn' }} />
           <Stack.Screen name="CustomerDeliveryTracking" component={DeliveryTrackingScreen} options={{ title: 'Vị trí giao hàng' }} />
           <Stack.Screen name="CustomerReview" component={ReviewScreen} options={{ title: 'Đánh giá' }} />
@@ -84,7 +182,6 @@ export function PhaseOneNavigator() {
           <Stack.Screen name="ReviewInsights" component={ReviewInsights} options={{ title: 'Phân tích đánh giá' }} />
         </> : null}
         {admin ? <>
-          <Stack.Screen name="AdminUsers" component={AdminUsers} options={{ title: 'Tài khoản' }} />
           <Stack.Screen name="AdminUser" component={AdminUser} options={{ title: 'Quyền tài khoản' }} />
           <Stack.Screen name="ApproveDriver" component={ApproveDriver} options={{ title: 'Duyệt tài xế' }} />
         </> : null}
@@ -97,7 +194,10 @@ export function PhaseOneNavigator() {
       </>}
       </Stack.Group>
     </Stack.Navigator>
-  </NavigationContainer>
-  {ready ? <PushBridge key={navKey} uid={session.user.uid}
-    enabled={session.profile.settings?.notificationsEnabled !== false} /> : null}</>;
+  </NavigationContainer>;
+
+  return ready
+    ? <NotificationProvider key={navKey} uid={session.user.uid}
+      enabled={session.profile.settings?.notificationsEnabled !== false}>{tree}</NotificationProvider>
+    : tree;
 }
