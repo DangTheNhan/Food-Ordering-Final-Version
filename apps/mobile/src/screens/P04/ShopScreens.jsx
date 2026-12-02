@@ -14,9 +14,7 @@ export function OperationsHome({ navigation }) {
   return <PagedList load={load} refreshOnFocus empty="Chưa có quán trong phạm vi của tài khoản."
     header={<Card>
       <Heading>{admin ? 'Khu vực Quản trị viên' : 'Khu vực Nhà hàng'}</Heading>
-      {admin ? <Button title="Quản lý tài khoản" testID="open-admin-users" onPress={() => navigation.navigate('AdminUsers')} /> : null}
-      <Button outline title="Thông báo" testID="open-inbox" onPress={() => navigation.navigate('NotificationInbox')} />
-      <Button outline title="Hồ sơ và bảo mật" testID="open-profile" onPress={() => navigation.navigate('Profile')} />
+      <Muted>Chọn quán bên dưới để xử lý đơn, cập nhật thực đơn và xem báo cáo.</Muted>
     </Card>}
     render={shop => <Tile title={shop.name} testID={`ops-shop-${shop.id}`}
       detail={shop.acceptingOrders ? 'Đang nhận đơn' : 'Tạm ngừng nhận đơn'}

@@ -8,6 +8,15 @@ import { Button, Card, Choice, Field, Heading, Label, money, Muted, Notice,
 import { AiStatus } from './AiStatus';
 
 const prefs = [['VALUE', 'Ưu tiên giá'], ['VARIETY', 'Nhiều món']];
+const wordDiners = { mot: 1, hai: 2, ba: 3, bon: 4, nam: 5, sau: 6, bay: 7, tam: 8, chin: 9, muoi: 10 };
+
+function inferDiners(text) {
+  const normalized = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const numeric = normalized.match(/\b([1-9]|1[0-2])\s*(?:nguoi|suat|phan)\b/);
+  if (numeric) return numeric[1];
+  const verbal = normalized.match(/\b(mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi)\s+(?:nguoi|suat|phan)\b/);
+  return verbal ? String(wordDiners[verbal[1]]) : null;
+}
 
 export function MenuAssistant({ route, navigation }) {
   const uid = useSession().user.uid;
@@ -15,6 +24,7 @@ export function MenuAssistant({ route, navigation }) {
   const [requestText, setRequestText] = useState('');
   const [budget, setBudget] = useState('');
   const [people, setPeople] = useState('1');
+  const [peopleEdited, setPeopleEdited] = useState(false);
   const [preferences, setPreferences] = useState([]);
   const [result, setResult] = useState(null);
   const [intent, setIntent] = useState(null);
@@ -25,6 +35,14 @@ export function MenuAssistant({ route, navigation }) {
   function edit(setter, value) {
     setter(value);
     setResult(null);
+  }
+
+  function editRequest(text) {
+    edit(setRequestText, text);
+    if (!peopleEdited) {
+      const inferred = inferDiners(text);
+      if (inferred) setPeople(inferred);
+    }
   }
 
   function submit() {
@@ -55,9 +73,9 @@ export function MenuAssistant({ route, navigation }) {
     <Muted>{shopName}</Muted>
     <Card>
       <Field label="Bạn muốn ăn gì?" testID="assistant-request" value={requestText} maxLength={1000}
-        multiline editable={!locked} placeholder="Ví dụ: cơm cho hai người" onChangeText={text => edit(setRequestText, text)} />
+        multiline editable={!locked} placeholder="Ví dụ: cơm cho hai người" onChangeText={editRequest} />
       <Field label="Số người" testID="assistant-diners" value={people} maxLength={2}
-        keyboardType="number-pad" editable={!locked} onChangeText={text => edit(setPeople, text)} />
+        keyboardType="number-pad" editable={!locked} onChangeText={text => { setPeopleEdited(true); edit(setPeople, text); }} />
       <Field label="Ngân sách món (VND, tùy chọn)" testID="assistant-budget" value={budget} maxLength={9}
         keyboardType="number-pad" editable={!locked} onChangeText={text => edit(setBudget, text)} />
       <Row>{prefs.map(([key, label]) => <Choice key={key} title={label} selected={preferences.includes(key)}
@@ -88,7 +106,7 @@ export function MenuAssistant({ route, navigation }) {
             onPress={() => cart.run(async () => {
               await customerData.mutate(uid, 'put', '/me/cart', intent.body, intent.key);
               setIntent(null);
-              navigation.navigate('CustomerCart');
+              navigation.navigate('MainTabs', { screen: 'CustomerCart' });
             })} />
           <Button outline title="Quay lại" disabled={cart.busy} onPress={() => setIntent(null)} />
         </Card> : <Button title="Xem trước khi thêm giỏ" testID="preview-assistant-cart" disabled={cart.busy} onPress={preview} />}

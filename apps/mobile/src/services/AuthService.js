@@ -1,12 +1,14 @@
 import {
-  createUserWithEmailAndPassword, EmailAuthProvider, getIdToken,
+  createUserWithEmailAndPassword, EmailAuthProvider, getIdToken, GoogleAuthProvider,
   reauthenticateWithCredential, reload, sendEmailVerification,
-  sendPasswordResetEmail, signInWithEmailAndPassword, signOut,
+  sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword, signOut,
   updatePassword, updateProfile,
 } from '@react-native-firebase/auth';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import { getFirebaseRuntime } from '../firebase/runtime';
 
 let sessionReady;
+let configuredWebClientId = null;
 
 async function updateSession(action) {
   if (sessionReady) { throw new Error('Đang cập nhật phiên đăng nhập. Vui lòng chờ.'); }
@@ -26,9 +28,51 @@ function currentUserFor(uid) {
   return currentUser;
 }
 
+function mapGoogleError(error) {
+  const code = String(error?.code ?? '');
+  if (code === String(statusCodes?.SIGN_IN_CANCELLED)) return null;
+  if (code === String(statusCodes?.IN_PROGRESS)) {
+    return new Error('Đang xử lý đăng nhập Google. Vui lòng chờ.');
+  }
+  if (code === String(statusCodes?.PLAY_SERVICES_NOT_AVAILABLE)) {
+    return new Error('Thiết bị chưa có hoặc cần cập nhật Google Play Services.');
+  }
+  if (code === '10' || code === 'DEVELOPER_ERROR') {
+    return new Error('Cấu hình Google Sign-In chưa khớp SHA-1 hoặc OAuth trên Firebase.');
+  }
+  return error;
+}
+
 export class AuthService {
   static async login(email, password) {
     return signInWithEmailAndPassword(getFirebaseRuntime().auth, email.trim(), password);
+  }
+  static async loginWithGoogle() {
+    const { auth, config } = getFirebaseRuntime();
+    const webClientId = typeof config?.googleWebClientId === 'string' ? config.googleWebClientId.trim() : '';
+    if (config?.environment !== 'staging' || !webClientId) {
+      throw new Error('Đăng nhập Google cần bản staging đã bật Google Sign-In (SHA-1 và OAuth) trong Firebase.');
+    }
+    return updateSession(async () => {
+      if (configuredWebClientId !== webClientId) {
+        GoogleSignin.configure({ webClientId });
+        configuredWebClientId = webClientId;
+      }
+      try {
+        await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+        const response = await GoogleSignin.signIn();
+        if (response?.type === 'cancelled') return null;
+        const idToken = response?.data?.idToken ?? response?.idToken;
+        if (!idToken) {
+          throw new Error('Không lấy được mã xác thực Google. Hãy kiểm tra lại OAuth Web Client ID.');
+        }
+        return await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+      } catch (error) {
+        const mapped = mapGoogleError(error);
+        if (!mapped) return null;
+        throw mapped;
+      }
+    });
   }
   static async register(displayName, email, password) {
     return updateSession(async () => {
@@ -76,5 +120,8 @@ export class AuthService {
       await getIdToken(currentUserFor(user.uid), true);
     });
   }
-  static async logout() { await signOut(getFirebaseRuntime().auth); }
+  static async logout() {
+    await GoogleSignin.signOut().catch(() => {});
+    await signOut(getFirebaseRuntime().auth);
+  }
 }

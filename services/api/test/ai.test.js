@@ -31,6 +31,34 @@ test('menu pricing enforces variants, stock, quantity and total using real catal
   assert.equal(menuPlans(foods, { ...context, budgetVnd: 1000 }).length, 0);
 });
 
+test('fallback menu matches Vietnamese dish keywords (including 2-char words) instead of always picking cheapest drink', () => {
+  const tea = { ...rice, id: 'tea', categoryId: 'drink', name: 'Trà', nameKey: 'tra', priceVnd: 10_000, availablePortions: 10, optionGroups: [] };
+  const porkRice = { ...rice, id: 'pork-rice', name: 'Cơm sườn nướng', nameKey: 'com suon nuong', priceVnd: 35_000, availablePortions: 5, optionGroups: [] };
+  const beefNoodle = { ...rice, id: 'beef-noodle', name: 'Bún bò Huế', nameKey: 'bun bo hue', priceVnd: 40_000, availablePortions: 5, optionGroups: [] };
+  const catalog = [tea, rice, porkRice, beefNoodle];
+
+  const riceQuery = { requestText: 'cơm cho 2 người', diners: 2, preferences: ['VARIETY'] };
+  const riceFoods = buildMenu(catalog, riceQuery);
+  const riceFallback = fallbackMenu(riceFoods, riceQuery);
+  assert.deepEqual(riceFallback.suggestions.map(item => item.foodId).sort(), ['pork-rice', 'rice']);
+  assert.ok(riceFallback.suggestions.every(item => item.foodId !== 'tea'));
+
+  const beefQuery = { requestText: 'bò', diners: 1, preferences: [] };
+  const beefFoods = buildMenu(catalog, beefQuery);
+  const beefFallback = fallbackMenu(beefFoods, beefQuery);
+  assert.deepEqual(beefFallback.suggestions.map(item => item.foodId), ['beef-noodle']);
+
+  const chickenQuery = { requestText: 'gà', diners: 1, preferences: [] };
+  const chickenFoods = buildMenu(catalog, chickenQuery);
+  const chickenFallback = fallbackMenu(chickenFoods, chickenQuery);
+  assert.deepEqual(chickenFallback.suggestions.map(item => item.foodId), ['rice']);
+
+  const tightBudget = { requestText: 'cơm cho 2 người', diners: 2, budgetVnd: 25_000, preferences: [] };
+  const tightFoods = buildMenu(catalog, tightBudget);
+  const tightFallback = fallbackMenu(tightFoods, tightBudget);
+  assert.deepEqual(tightFallback.suggestions.map(item => item.foodId), ['tea']);
+});
+
 test('review themes reject false evidence, preserve real IDs, identify conflicting ratings and redact common PII', () => {
   const timestamp = { toDate: () => new Date('2026-11-20T12:00:00Z') };
   const reviews = shapeReviews([

@@ -54,11 +54,11 @@ export function activatePushSession(uid) {
   if (exitingUid === uid) exitingUid = null;
 }
 
-export async function syncPushDevice(uid, { token, enabled, alive }) {
+export async function syncPushDevice(uid, { token, enabled, requestPermission: ask = false, alive }) {
   if (!alive() || exitingUid === uid) return;
   const messaging = messagingFor(uid);
   if (!messaging) return;
-  const permission = await notificationPermission(uid);
+  const permission = await notificationPermission(uid, Boolean(enabled && ask));
   if (enabled && permission !== 'denied' && Platform.OS === 'ios' && !isDeviceRegisteredForRemoteMessages(messaging)) {
     await registerDeviceForRemoteMessages(messaging);
   }

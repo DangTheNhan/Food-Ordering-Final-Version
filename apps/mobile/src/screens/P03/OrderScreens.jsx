@@ -22,7 +22,7 @@ export function OrderSuccessScreen({ navigation, route }) {
     </Card>
     <Button title="Xem chi tiết đơn" testID="open-order-detail"
       onPress={() => navigation.replace('CustomerOrderDetail', { orderId: receipt.orderId })} />
-    <Button outline title="Về trang chủ" onPress={() => navigation.popToTop()} />
+    <Button outline title="Về trang chủ" onPress={() => navigation.navigate('MainTabs', { screen: 'customerHome' })} />
   </Page>;
 }
 

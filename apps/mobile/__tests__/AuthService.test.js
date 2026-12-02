@@ -1,11 +1,23 @@
 jest.mock('../src/firebase/runtime', () => ({ getFirebaseRuntime: jest.fn() }));
 jest.mock('@react-native-firebase/auth', () => ({
   createUserWithEmailAndPassword: jest.fn(), updateProfile: jest.fn(), sendEmailVerification: jest.fn(),
-  sendPasswordResetEmail: jest.fn(), signInWithEmailAndPassword: jest.fn(), signOut: jest.fn(),
+  sendPasswordResetEmail: jest.fn(), signInWithEmailAndPassword: jest.fn(), signInWithCredential: jest.fn(), signOut: jest.fn(),
   getIdToken: jest.fn(), reload: jest.fn(), reauthenticateWithCredential: jest.fn(), updatePassword: jest.fn(),
   EmailAuthProvider: { credential: jest.fn(() => 'credential') },
+  GoogleAuthProvider: { credential: jest.fn(token => `google:${token}`) },
+}));
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: {
+    configure: jest.fn(), hasPlayServices: jest.fn(), signIn: jest.fn(), signOut: jest.fn(() => Promise.resolve()),
+  },
+  statusCodes: {
+    SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
+    IN_PROGRESS: 'IN_PROGRESS',
+    PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
+  },
 }));
 import * as firebaseAuth from '@react-native-firebase/auth';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { getFirebaseRuntime } from '../src/firebase/runtime';
 import { AuthService } from '../src/services/AuthService';
 
@@ -13,7 +25,10 @@ let user;
 beforeEach(() => {
   jest.clearAllMocks();
   user = { uid: 'a', email: 'demo@example.test', providerData: [{ providerId: 'password' }] };
-  getFirebaseRuntime.mockReturnValue({ auth: { currentUser: user } });
+  getFirebaseRuntime.mockReturnValue({
+    auth: { currentUser: user },
+    config: { environment: 'staging', googleWebClientId: '123-demo.apps.googleusercontent.com' },
+  });
 });
 test('register uses Firebase, sets name and sends verification, never sends a role', async () => {
   firebaseAuth.createUserWithEmailAndPassword.mockResolvedValue({ user });
@@ -65,4 +80,22 @@ test('verification reload forces new token for backend email_verified claim', as
   await AuthService.reloadSession();
   expect(firebaseAuth.reload).toHaveBeenCalledWith(user);
   expect(firebaseAuth.getIdToken).toHaveBeenCalledWith(user, true);
+});
+test('Google login configures webClientId and exchanges idToken with Firebase Auth', async () => {
+  GoogleSignin.hasPlayServices.mockResolvedValueOnce(true);
+  GoogleSignin.signIn.mockResolvedValueOnce({ type: 'success', data: { idToken: 'google-id-token' } });
+  firebaseAuth.signInWithCredential.mockResolvedValueOnce({ user });
+  await AuthService.loginWithGoogle();
+  expect(GoogleSignin.configure).toHaveBeenCalledWith({ webClientId: '123-demo.apps.googleusercontent.com' });
+  expect(firebaseAuth.GoogleAuthProvider.credential).toHaveBeenCalledWith('google-id-token');
+  expect(firebaseAuth.signInWithCredential).toHaveBeenCalledWith(expect.any(Object), 'google:google-id-token');
+});
+test('Google login handles user cancellation quietly and blocks missing staging OAuth config', async () => {
+  GoogleSignin.hasPlayServices.mockResolvedValueOnce(true);
+  GoogleSignin.signIn.mockResolvedValueOnce({ type: 'cancelled', data: null });
+  await expect(AuthService.loginWithGoogle()).resolves.toBeNull();
+  expect(firebaseAuth.signInWithCredential).not.toHaveBeenCalled();
+
+  getFirebaseRuntime.mockReturnValueOnce({ auth: { currentUser: null }, config: { environment: 'emulator', googleWebClientId: '' } });
+  await expect(AuthService.loginWithGoogle()).rejects.toThrow('staging');
 });

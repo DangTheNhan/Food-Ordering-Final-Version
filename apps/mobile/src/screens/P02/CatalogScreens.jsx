@@ -1,27 +1,33 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSession } from '../../auth/SessionContext';
 import { newIntentKey } from '../../api/clientCore';
 import { cartLineKey, customerData, linePreview, mergeCartLines } from '../../services/customerData';
 import { Button, Card, Choice, Field, FoodPhoto, Heading, Label, money, Muted, Notice,
-  Page, PagedList, Row, Status, Tile, useAction, useRead } from './CustomerUI';
+  Page, PagedList, palette, Row, Status, Tile, useAction, useRead } from './CustomerUI';
 
 export function CustomerHome({ navigation }) {
   const { profile } = useSession();
   return <PagedList testID="customer-shops" load={customerData.shops} empty="Chưa có quán đang hoạt động."
     header={<View style={styles.header}>
-      <Heading>Ăn gì hôm nay?</Heading>
-      <Muted>{profile.displayName} · Quán trong khuôn viên</Muted>
-      <Row>
-        <Button title="Giỏ hàng" testID="open-cart" onPress={() => navigation.navigate('CustomerCart')} />
-        <Button outline title="Đơn hàng" testID="open-order-history" onPress={() => navigation.navigate('CustomerOrderHistory')} />
-        <Button outline title="Thông báo" testID="open-inbox" onPress={() => navigation.navigate('NotificationInbox')} />
-        <Button outline title="Yêu thích" testID="open-favorites" onPress={() => navigation.navigate('CustomerFavorites')} />
-        <Button outline title="Hồ sơ" testID="open-profile" onPress={() => navigation.navigate('Profile')} />
-      </Row>
+      <View style={styles.heroRow}>
+        <View style={styles.heroCopy}>
+          <Heading>Ăn gì hôm nay?</Heading>
+          <Muted>Xin chào {profile.displayName} · Quán trong khuôn viên</Muted>
+        </View>
+        <Pressable testID="open-favorites" accessibilityRole="button" accessibilityLabel="Món yêu thích"
+          onPress={() => navigation.navigate('CustomerFavorites')}
+          style={({ pressed }) => [styles.favChip, pressed && styles.pressed]}>
+          <Ionicons name="heart" size={16} color={palette.orange} />
+          <Text style={styles.favLabel}>Yêu thích</Text>
+        </Pressable>
+      </View>
+      <Label>Danh sách quán đang mở</Label>
     </View>}
     render={shop => <Tile testID={`shop-${shop.id}`} title={shop.name}
-      detail={`${shop.addressText ?? ''} · ${shop.acceptingOrders ? 'Đang nhận đơn' : 'Tạm ngừng nhận đơn'}`}
+      detail={`${shop.addressText || 'Khuôn viên'} · ${shop.acceptingOrders ? 'Đang nhận đơn' : 'Tạm ngừng nhận đơn'}`}
+      trailing={shop.acceptingOrders ? 'Mở ›' : 'Đóng'}
       onPress={() => navigation.navigate('Shop', { shopId: shop.id })} />} />;
 }
 
@@ -136,7 +142,7 @@ function FoodDetail({ food, shop, saved: initialSaved, uid, navigation }) {
     add.run(async () => {
       if (pendingCartWrite.current?.lineKey === cartLineKey(line)) {
         await sendCartIntent(pendingCartWrite.current);
-        navigation.navigate('CustomerCart');
+        navigation.navigate('MainTabs', { screen: 'CustomerCart' });
         return;
       }
       const cart = await customerData.cart(uid);
@@ -145,13 +151,13 @@ function FoodDetail({ food, shop, saved: initialSaved, uid, navigation }) {
           { text: 'Giữ giỏ cũ', style: 'cancel' },
           { text: 'Thay giỏ', onPress: () => add.run(async () => {
             await commit(cart, true);
-            navigation.navigate('CustomerCart');
+            navigation.navigate('MainTabs', { screen: 'CustomerCart' });
           }) },
         ]);
         return;
       }
       await commit(cart, false);
-      navigation.navigate('CustomerCart');
+      navigation.navigate('MainTabs', { screen: 'CustomerCart' });
     });
   }
   return <>
@@ -195,4 +201,15 @@ export function FavoritesScreen({ navigation }) {
         })} /></Card>} />;
 }
 
-const styles = StyleSheet.create({ header: { gap: 12, marginBottom: 12 } });
+const styles = StyleSheet.create({
+  header: { gap: 12, marginBottom: 12 },
+  heroRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 },
+  heroCopy: { flex: 1, gap: 4 },
+  favChip: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: palette.border,
+    borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8, marginTop: 4,
+  },
+  favLabel: { color: palette.orange, fontSize: 13, fontWeight: '700' },
+  pressed: { opacity: 0.7 },
+});

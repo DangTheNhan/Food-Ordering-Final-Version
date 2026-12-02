@@ -69,8 +69,19 @@ export const realtimeData = {
   markRead: (uid, eventId) => customerData.mutate(uid, 'post', `/me/notifications/${eventId}/read`, {}),
 };
 
+async function loadInboxWithRetry(uid, eventId) {
+  try {
+    return await realtimeData.inboxEntry(uid, eventId);
+  } catch (error) {
+    // Android cached-app resume can take ~300ms to restore DNS after tapping a background notification.
+    if (error?.code?.includes('permission-denied')) throw error;
+    await new Promise(resolve => setTimeout(resolve, 450));
+    return realtimeData.inboxEntry(uid, eventId);
+  }
+}
+
 export async function openInboxEvent(uid, eventId, navigate, expectedOrderId) {
-  const entry = await realtimeData.inboxEntry(uid, eventId);
+  const entry = await loadInboxWithRetry(uid, eventId);
   if (!entry || (expectedOrderId && entry.orderId !== expectedOrderId)) throw new Error('Thông báo không còn khả dụng.');
   const order = await realtimeData.access(uid, entry.orderId);
   await realtimeData.markRead(uid, entry.id).catch(() => {});

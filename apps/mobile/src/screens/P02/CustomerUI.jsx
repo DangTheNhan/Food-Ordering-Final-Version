@@ -156,9 +156,15 @@ const styles = StyleSheet.create({
   heading: { color: palette.ink, fontWeight: '800', fontSize: 28 },
   label: { color: palette.ink, fontWeight: '700', fontSize: 16 },
   muted: { color: palette.muted, fontSize: 14, lineHeight: 20 },
-  card: { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRadius: 16, padding: 14, gap: 9 },
-  tile: { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRadius: 14,
-    minHeight: 62, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  card: {
+    backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRadius: 16, padding: 15, gap: 9,
+    shadowColor: '#272017', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2,
+  },
+  tile: {
+    backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRadius: 16,
+    minHeight: 66, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 10,
+    shadowColor: '#272017', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2,
+  },
   copy: { flex: 1, gap: 4 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   field: { gap: 6 },

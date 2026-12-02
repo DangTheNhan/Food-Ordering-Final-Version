@@ -11,14 +11,16 @@ export function getFirebaseRuntime() {
     return runtime;
   }
   const app = getApp();
+  const nativeConfig = NativeModules.FoodOrderRuntimeConfig;
   const buildConfig = Platform.OS === 'android' && !__DEV__
     ? {
         environment: 'staging',
         projectId: app.options.projectId,
-        apiBaseUrl: NativeModules.FoodOrderRuntimeConfig?.apiBaseUrl,
+        apiBaseUrl: nativeConfig?.apiBaseUrl,
+        googleWebClientId: nativeConfig?.googleWebClientId || '',
         emulatorHost: null,
       }
-    : inputConfig;
+    : { ...inputConfig, googleWebClientId: nativeConfig?.googleWebClientId || inputConfig.googleWebClientId || '' };
   const config = validateConfig(buildConfig, { isDevelopment: __DEV__, platform: Platform.OS });
   if (app.options.projectId !== config.projectId) {
     throw new Error('Firebase native projectId khác runtime.config.js; dừng để tránh đọc nhầm dữ liệu.');
