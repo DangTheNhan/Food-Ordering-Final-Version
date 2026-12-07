@@ -15,7 +15,7 @@ jest.mock('../src/auth/SessionContext', () => ({ useSession: () => ({ user: { ui
 jest.mock('../src/services/aiData', () => ({ askAi: jest.fn() }));
 jest.mock('../src/services/customerData', () => ({
   ...jest.requireActual('../src/services/customerData'),
-  customerData: { cart: jest.fn(), mutate: jest.fn() },
+  customerData: { cart: jest.fn(), mutate: jest.fn(), menu: jest.fn() },
 }));
 
 const route = { params: { shopId: 'shop1', shopName: 'Quán demo' } };
@@ -63,4 +63,27 @@ test('review insights show the true shortfall when the sample is too small', asy
     && node.props.children.join('').startsWith('2 đánh giá đã xác minh'));
   expect(rendered).not.toHaveLength(0);
   expect(tree.root.findAllByProps({ children: 'Kết quả từ mô hình AI' })).toHaveLength(0);
+});
+
+test('MenuAssistant refines generic server fallback with bilingual Vietnamese/English real menu match', async () => {
+  askAi.mockResolvedValue({
+    generatedBy: 'FALLBACK',
+    fallbackReason: 'AI_DISABLED',
+    quotedAt: '2026-12-07T07:00:00Z',
+    subtotalVnd: 113_000,
+    explanation: 'Tổng tiền món và tùy chọn, chưa gồm phí giao.',
+    suggestions: [{ foodId: '3', name: 'Iced Caramel Macchiato', quantity: 1, optionIds: [], optionNames: [], lineTotalVnd: 113_000 }],
+  });
+  customerData.menu.mockResolvedValue({
+    rows: [
+      { id: '1', name: 'Classic Cheeseburger', description: 'Juicy beef patty', priceVnd: 150_000, availablePortions: 50, active: true, optionGroups: [] },
+      { id: '3', name: 'Iced Caramel Macchiato', description: 'Espresso with milk', priceVnd: 113_000, availablePortions: 50, active: true, optionGroups: [] },
+      { id: '5', name: 'Spicy Chicken Sandwich', description: 'Crispy spicy chicken', priceVnd: 200_000, availablePortions: 50, active: true, optionGroups: [] },
+    ],
+  });
+  await act(async () => { tree = create(<MenuAssistant route={{ params: { shopId: 'r1', shopName: 'Burger King' } }} navigation={{ navigate: jest.fn(), push: jest.fn() }} />); });
+  await invocation(tree, 'assistant-request', 'onChangeText', 'Gà cay');
+  await invocation(tree, 'run-menu-assistant', 'onPress');
+  expect(tree.root.findByProps({ testID: 'assistant-food-5' })).toBeTruthy();
+  expect(tree.root.findAllByProps({ testID: 'assistant-food-3' })).toHaveLength(0);
 });

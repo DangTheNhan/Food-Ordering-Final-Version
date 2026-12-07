@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useSession } from '../../auth/SessionContext';
 import { askAi } from '../../services/aiData';
 import { customerData, mergeCartLines, cartLineKey } from '../../services/customerData';
+import { refineFallbackMenu } from '../../services/menuMatcher';
 import { newIntentKey } from '../../api/clientCore';
 import { Button, Card, Choice, Field, Heading, Label, money, Muted, Notice,
   Page, Row, Tile, useAction } from '../P02/CustomerUI';
@@ -52,8 +53,23 @@ export function MenuAssistant({ route, navigation }) {
       const value = budget.trim();
       if (value && (!/^\d{1,9}$/.test(value) || Number(value) < 1)) throw new Error('Nhập ngân sách bằng số nguyên VND.');
       setResult(null);
-      setResult(await askAi(uid, 'menu-assistant', { shopId, requestText: requestText.trim(),
-        diners: Number(people), preferences, ...(value ? { budgetVnd: Number(value) } : {}) }));
+      const payload = {
+        shopId,
+        requestText: requestText.trim(),
+        diners: Number(people),
+        preferences,
+        ...(value ? { budgetVnd: Number(value) } : {}),
+      };
+      let response = await askAi(uid, 'menu-assistant', payload);
+      if (response?.generatedBy === 'FALLBACK' && typeof customerData.menu === 'function') {
+        try {
+          const page = await customerData.menu(shopId, { mode: 'name', prefix: '' }, null);
+          response = refineFallbackMenu(page?.rows ?? [], payload, response);
+        } catch {
+          // Keep server fallback if live menu read is temporarily unavailable.
+        }
+      }
+      setResult(response);
     });
   }
 

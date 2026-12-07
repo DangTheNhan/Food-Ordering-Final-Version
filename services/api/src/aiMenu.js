@@ -31,33 +31,88 @@ const STOP_WORDS = new Set([
   'for', 'and', 'the', 'with',
 ]);
 
+const BILINGUAL_SYNONYMS = Object.freeze({
+  ga: ['chicken', 'wings', 'nuggets', 'crispy'],
+  bo: ['beef', 'burger', 'cheeseburger', 'whopper'],
+  cay: ['spicy', 'hot', 'buffalo', 'chili'],
+  phomai: ['cheese', 'cheeseburger', 'mozzarella', 'cheddar'],
+  chay: ['veggie', 'vegetarian', 'salad', 'margherita'],
+  rau: ['veggie', 'salad', 'garden', 'lettuce'],
+  caphe: ['coffee', 'macchiato', 'latte', 'espresso', 'mocha', 'frappuccino', 'caramel'],
+  tra: ['tea', 'matcha', 'lemon'],
+  kem: ['ice', 'cream', 'sundae', 'scoop', 'chocolate', 'vanilla', 'strawberry'],
+  nuoc: ['drink', 'cola', 'coke', 'soda', 'juice', 'lemonade', 'smoothie', 'milkshake', 'coffee', 'tea'],
+  nuong: ['bbq', 'grilled', 'flame', 'roasted'],
+  nam: ['mushroom', 'truffle'],
+  khoai: ['fries', 'potato'],
+  socola: ['chocolate', 'brownie', 'mocha', 'fudge'],
+  dau: ['strawberry', 'berry'],
+  xucxich: ['pepperoni', 'sausage', 'meat'],
+  haisan: ['seafood', 'shrimp', 'tuna', 'salmon'],
+  ngot: ['dessert', 'sweet', 'chocolate', 'caramel', 'brownie', 'sundae', 'cake', 'tiramisu'],
+  com: ['rice'],
+  mi: ['noodles', 'pasta'],
+  chicken: ['ga'],
+  beef: ['bo'],
+  tea: ['tra'],
+  rice: ['com'],
+  noodles: ['mi'],
+});
+
+const PHRASE_SYNONYMS = Object.freeze({
+  'pho mai': ['cheese', 'cheeseburger', 'mozzarella', 'cheddar'],
+  'ca phe': ['coffee', 'macchiato', 'latte', 'espresso', 'mocha', 'frappuccino', 'caramel'],
+  'tra sua': ['milk', 'tea', 'matcha', 'boba'],
+  'trang mieng': ['dessert', 'cake', 'brownie', 'sundae', 'ice', 'cream', 'tiramisu'],
+  'hai san': ['seafood', 'shrimp', 'tuna', 'salmon'],
+  'xuc xich': ['pepperoni', 'sausage', 'meat'],
+  'do uong': ['drink', 'coffee', 'tea', 'soda', 'cola', 'juice', 'milkshake', 'smoothie'],
+  'banh mi': ['sandwich', 'burger'],
+  'so co la': ['chocolate', 'brownie', 'mocha', 'fudge'],
+});
+
 export function extractQueryTerms(requestText) {
   const normalized = normalizeNameKey(requestText);
-  if (!normalized) return { terms: [], phrases: [] };
+  if (!normalized) return { terms: [], phrases: [], synonyms: [] };
   const raw = normalized.split(' ').filter(Boolean);
   const terms = [...new Set(raw.filter(word => word.length >= 2 && !/^\d+$/.test(word) && !STOP_WORDS.has(word)))];
   const phrases = [];
   for (let i = 0; i < raw.length - 1; i += 1) {
     const a = raw[i];
     const b = raw[i + 1];
-    if (a.length >= 2 && b.length >= 2 && !/^\d+$/.test(a) && !/^\d+$/.test(b) && !STOP_WORDS.has(a) && !STOP_WORDS.has(b)) {
+    if (a.length >= 2 && b.length >= 2 && !/^\d+$/.test(a) && !/^\d+$/.test(b)) {
       phrases.push(`${a} ${b}`);
     }
   }
-  return { terms, phrases: [...new Set(phrases)] };
+  const synonyms = new Set();
+  for (const term of terms) {
+    for (const syn of BILINGUAL_SYNONYMS[term] ?? []) synonyms.add(syn);
+  }
+  for (const [phrase, mapped] of Object.entries(PHRASE_SYNONYMS)) {
+    if (normalized.includes(phrase)) {
+      for (const syn of mapped) synonyms.add(syn);
+    }
+  }
+  return { terms, phrases: [...new Set(phrases)], synonyms: [...synonyms] };
 }
 
-function scoreFood(row, { terms, phrases }) {
-  if (!terms.length) return 0;
+function scoreFood(row, { terms, phrases, synonyms = [] }) {
+  if (!terms.length && !synonyms.length) return 0;
   const nameKey = normalizeNameKey(row.name);
   const descKey = normalizeNameKey(row.description ?? '');
+  const catKey = normalizeNameKey(row.categoryId ?? '');
   const nameTokens = new Set(nameKey.split(' ').filter(Boolean));
   const descTokens = new Set(descKey.split(' ').filter(Boolean));
   let score = 0;
   for (const term of terms) {
     if (nameTokens.has(term)) score += 4;
     else if (nameKey.includes(term)) score += 2;
-    else if (descTokens.has(term)) score += 1;
+    else if (descTokens.has(term) || catKey === term) score += 1;
+  }
+  for (const syn of synonyms) {
+    if (nameTokens.has(syn)) score += 3;
+    else if (nameKey.includes(syn)) score += 2;
+    else if (descTokens.has(syn) || catKey === syn) score += 1;
   }
   for (const phrase of phrases) {
     if (nameKey.includes(phrase)) score += 5;
