@@ -9,8 +9,8 @@ Biên nhận JSON: [P7-staging-apk-receipt.json](../../artifacts/evidence/unific
 | Thuộc tính | Giá trị đã xác minh |
 |---|---|
 | File APK | [FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk](../../artifacts/releases/FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk) |
-| Kích thước | `51.227.348 bytes` (~48,9 MB) |
-| APK SHA-256 | `ecb6a4a324313add82343668720cece86a9cb008b9dcb0b8619c9bdfa0a28ead` |
+| Kích thước | `51.228.744 bytes` (~48,9 MB) |
+| APK SHA-256 | `f7fc96b70f9aaf6200b0a5ae2fa46bbacaa9d17465e6a3d830fc4c3d38ce76e5` |
 | ABIs | `arm64-v8a`, `x86_64` |
 | Package / Version | `com.foodordernext.app` · `versionName=1.0`, `versionCode=1` |
 | Firebase Project | `foodordernext-staging` (`google-services.json` release gồm `3` OAuth client) |
@@ -44,8 +44,9 @@ Script: [android-unification-p7-staging.py](../../tests/e2e/android-unification-
 | Bộ kiểm thử | Kết quả mới nhất | Bằng chứng |
 |---|---|---|
 | Unit Backend + Contracts + Migration/Seed (`npm test`) | **55/55 PASS** | Chạy sau chỉnh sửa cuối cùng (P6) |
-| Mobile Jest (`apps/mobile`) | **9/9 suites · 54/54 PASS** | Đã thêm test `OrderHistoryScreen`, `MenuAssistant` song ngữ và chấm đỏ `OperationsHome` |
-| ESLint các file sửa trong P4–P6 | **0 lỗi** | Chạy sau chỉnh sửa cuối cùng (P6) |
+| Mobile Jest (`apps/mobile`) | **9/9 suites · 55/55 PASS** | Đã thêm test `OrderHistoryScreen`, `MenuAssistant` song ngữ, chấm đỏ `OperationsHome` và đồng bộ độ lệch đồng hồ GPS (`clientCore.test.js`) |
+| ESLint các file sửa trong P4–P7 | **0 lỗi** | Chạy sau chỉnh sửa cuối cùng (bao gồm `clientCore.js`, `deliveryTracking.js`, `ShopScreens.jsx`) |
+| Kiểm chứng GPS foreground live trên `foodordernext-staging` | **PASS** | Driver bấm `Chia sẻ vị trí` ghi `orders/8XKe1dmhX8UQMAqoPLjx/deliveryTracking/current` (`HTTP 200`, `11.0542, 106.6678`, sai số `5 m`, `p7-11a-driver-gps-shared.png`) → Khách hàng mở `Theo dõi giao món` thấy ghim tài xế trên sơ đồ (`p7-11b-customer-gps-map.png`) |
 | Firebase Emulator Security Rules & Integration (`run-emulator-tests.mjs --isolated`) | **56/56 PASS** | P5 |
 | Android E2E Hợp nhất trên Emulator (`android-unification-p5.py`) | **15/15 PASS** | [P5-android-smoke.json](../../artifacts/evidence/unification/P5-android-smoke.json) |
 | Migration lên Firebase Staging thật (`apply-staging.mjs --apply`) | **41/41 docs · 33/33 ảnh SHA-256 · idempotency PASS** | [P6-staging-migration.json](../../artifacts/evidence/unification/P6-staging-migration.json) |

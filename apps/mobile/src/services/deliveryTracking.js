@@ -13,12 +13,43 @@ export async function shopPoint(uid, shopId) {
   return (await getDocFromServer(doc(db, 'shops', shopId))).data()?.location ?? null;
 }
 
+let lastSentSequence = 0;
+
+function buildLocationPayload(fix, expectedAssignmentVersion, clockOffsetMs, overrideRecordedAtMs = null) {
+  const rawMs = Number.isFinite(overrideRecordedAtMs)
+    ? overrideRecordedAtMs
+    : (Number.isFinite(fix.recordedAtMs) ? fix.recordedAtMs : Date.now()) + (Number.isFinite(clockOffsetMs) ? clockOffsetMs : 0);
+  const recordedAtMs = Math.max(1, Math.round(rawMs));
+  const sequence = Math.max(recordedAtMs, lastSentSequence + 1);
+  lastSentSequence = sequence;
+  const accuracyMeters = Math.min(5000, Math.max(0, Number.isFinite(fix.accuracyMeters) ? fix.accuracyMeters : 0));
+  return {
+    latitude: fix.latitude,
+    longitude: fix.longitude,
+    accuracyMeters,
+    recordedAt: new Date(recordedAtMs).toISOString(),
+    sequence,
+    expectedAssignmentVersion,
+  };
+}
+
 export async function sendDeliveryFix(uid, orderId, fix, expectedAssignmentVersion, signal) {
   operatorRuntime(uid);
-  const { latitude, longitude, accuracyMeters, recordedAtMs } = fix;
-  const response = await getApi().client.post(`/orders/${encodeURIComponent(orderId)}/location`, {
-    latitude, longitude, accuracyMeters, recordedAt: new Date(recordedAtMs).toISOString(),
-    sequence: recordedAtMs, expectedAssignmentVersion,
-  }, { signal });
-  return response.data.data;
+  const api = getApi();
+  const url = `/orders/${encodeURIComponent(orderId)}/location`;
+  const offsetMs = typeof api.getServerClockOffsetMs === 'function' ? api.getServerClockOffsetMs() : 0;
+  try {
+    const response = await api.client.post(url, buildLocationPayload(fix, expectedAssignmentVersion, offsetMs), { signal });
+    return response.data.data;
+  } catch (error) {
+    if (error?.code === 'LOCATION_TIME_INVALID' && Number.isFinite(error.serverDateMs) && !signal?.aborted) {
+      const retry = await api.client.post(
+        url,
+        buildLocationPayload(fix, expectedAssignmentVersion, 0, error.serverDateMs),
+        { signal },
+      );
+      return retry.data.data;
+    }
+    throw error;
+  }
 }

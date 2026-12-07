@@ -122,3 +122,27 @@ test('an account switch before the initial Axios interceptor cannot move a mutat
   expect(adapter).not.toHaveBeenCalled();
   expect(api.getToken).not.toHaveBeenCalled();
 });
+
+test('syncs server clock offset from Date headers and preserves serverDateMs on errors', async () => {
+  const serverMs = Date.now() - 25_000;
+  const serverDate = new Date(serverMs).toUTCString();
+  const api = harness(async config => ({ ...ok(config), headers: { date: serverDate } }));
+  await api.client.get('/me');
+  expect(api.getServerClockOffsetMs()).toBeLessThan(-20_000);
+  expect(api.getServerClockOffsetMs()).toBeGreaterThan(-30_000);
+
+  const errApi = harness(async config => {
+    const err = new Error('time invalid');
+    err.config = config;
+    err.response = {
+      status: 422,
+      headers: { date: serverDate },
+      data: { error: { code: 'LOCATION_TIME_INVALID', message: 'Clock drift' } },
+    };
+    throw err;
+  });
+  await expect(errApi.client.post('/orders/o1/location', {})).rejects.toMatchObject({
+    code: 'LOCATION_TIME_INVALID',
+    serverDateMs: Date.parse(serverDate),
+  });
+});

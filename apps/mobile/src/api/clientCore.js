@@ -10,20 +10,35 @@ export class ApiError extends Error {
     this.details = details;
   }
 }
+function parseServerDateMs(headers) {
+  const raw = headers?.date ?? headers?.Date ?? (typeof headers?.get === 'function' ? headers.get('date') : null);
+  if (!raw) return null;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? ms : null;
+}
+
 export function toApiError(error) {
   if (error instanceof ApiError) {
     return error;
   }
   const body = error.response?.data;
-  return new ApiError(body?.error?.code || (error.code === 'ERR_CANCELED' ? 'SESSION_CHANGED' : 'NETWORK_ERROR'),
+  const apiError = new ApiError(body?.error?.code || (error.code === 'ERR_CANCELED' ? 'SESSION_CHANGED' : 'NETWORK_ERROR'),
     body?.error?.message || 'Không kết nối được máy chủ. Kiểm tra mạng và thử lại.',
     error.response?.status || 0, body?.meta?.traceId || null, body?.error?.details ?? null);
+  const serverDateMs = parseServerDateMs(error.response?.headers);
+  if (serverDateMs !== null) apiError.serverDateMs = serverDateMs;
+  return apiError;
 }
 
 // Requests ask native Firebase for an ID token; no token is stored by this client.
 export function createFirebaseApiClient({ baseURL, getCurrentUser, getToken, adapter }) {
   const pending = new Set();
   let generation = 0;
+  let serverClockOffsetMs = 0;
+  const syncClock = headers => {
+    const serverDateMs = parseServerDateMs(headers);
+    if (serverDateMs !== null) serverClockOffsetMs = serverDateMs - Date.now();
+  };
   const client = axios.create({ baseURL, timeout: 12000, headers: { 'Content-Type': 'application/json' }, ...(adapter ? { adapter } : {}) });
   client.interceptors.request.use(async config => {
     const caller = config._callerSignal;
@@ -56,6 +71,7 @@ export function createFirebaseApiClient({ baseURL, getCurrentUser, getToken, ada
   client.interceptors.response.use(response => {
     pending.delete(response.config._controller);
     response.config._cleanupSignal?.();
+    syncClock(response.headers);
     if (getCurrentUser()?.uid !== response.config._principalUid || response.config._sessionGeneration !== generation) {
       throw new ApiError('SESSION_CHANGED', 'Bỏ qua dữ liệu của phiên trước.');
     }
@@ -67,6 +83,7 @@ export function createFirebaseApiClient({ baseURL, getCurrentUser, getToken, ada
     const config = error.config;
     pending.delete(config?._controller);
     config?._cleanupSignal?.();
+    syncClock(error.response?.headers);
     if (config && (getCurrentUser()?.uid !== config._principalUid || config._sessionGeneration !== generation)) {
       throw new ApiError('SESSION_CHANGED', 'Tài khoản đã thay đổi.');
     }
@@ -107,6 +124,7 @@ export function createFirebaseApiClient({ baseURL, getCurrentUser, getToken, ada
   };
   return {
     client: scopedClient,
+    getServerClockOffsetMs() { return serverClockOffsetMs; },
     cancelPending() {
       generation += 1;
       pending.forEach(controller => controller.abort());

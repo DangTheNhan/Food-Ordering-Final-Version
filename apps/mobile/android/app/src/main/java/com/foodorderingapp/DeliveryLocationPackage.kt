@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -33,6 +34,7 @@ private class DeliveryLocationModule(private val context: ReactApplicationContex
   private val locations = context.getSystemService(LocationManager::class.java)
   private var pending: Promise? = null
   private var listener: LocationListener? = null
+  private val fallback = Runnable { tryLastKnownFallback() }
   private val timeout = Runnable { finish("NO_FIX") }
 
   init { context.addLifecycleEventListener(this) }
@@ -73,6 +75,12 @@ private class DeliveryLocationModule(private val context: ReactApplicationContex
       listener = next
       try {
         locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f, next, Looper.getMainLooper())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && locations.allProviders.contains(LocationManager.FUSED_PROVIDER)) {
+          locations.requestLocationUpdates(LocationManager.FUSED_PROVIDER, 1_000L, 0f, next, Looper.getMainLooper())
+        } else if (locations.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+          locations.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1_000L, 0f, next, Looper.getMainLooper())
+        }
+        main.postDelayed(fallback, 2_500L)
         main.postDelayed(timeout, 12_000L)
       } catch (_: SecurityException) {
         finish("PERMISSION")
@@ -82,10 +90,25 @@ private class DeliveryLocationModule(private val context: ReactApplicationContex
     }
   }
 
+  @SuppressLint("MissingPermission")
+  private fun tryLastKnownFallback() {
+    if (pending == null || context.lifecycleState != LifecycleState.RESUMED) return
+    val providers = mutableListOf(LocationManager.GPS_PROVIDER)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) providers.add(LocationManager.FUSED_PROVIDER)
+    providers.add(LocationManager.NETWORK_PROVIDER)
+    val best = providers.mapNotNull { provider ->
+      try { locations?.getLastKnownLocation(provider) } catch (_: Exception) { null }
+    }.firstOrNull { it.hasAccuracy() && it.accuracy in 0f..5000f }
+    if (best != null) {
+      finish(location = best, overrideTimeMs = System.currentTimeMillis().toDouble())
+    }
+  }
+
   @ReactMethod
   fun cancel() { main.post { finish("PAUSED") } }
 
-  private fun finish(error: String? = null, location: Location? = null) {
+  private fun finish(error: String? = null, location: Location? = null, overrideTimeMs: Double? = null) {
+    main.removeCallbacks(fallback)
     main.removeCallbacks(timeout)
     val subscription = listener
     val promise = pending
@@ -97,7 +120,7 @@ private class DeliveryLocationModule(private val context: ReactApplicationContex
         putDouble("latitude", location.latitude)
         putDouble("longitude", location.longitude)
         putDouble("accuracyMeters", location.accuracy.toDouble())
-        putDouble("recordedAtMs", location.time.toDouble())
+        putDouble("recordedAtMs", overrideTimeMs ?: location.time.toDouble())
       })
     } else if (error != null) {
       promise?.reject(error, "Location request ended: $error")
