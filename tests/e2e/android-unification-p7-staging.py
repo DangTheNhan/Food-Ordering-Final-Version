@@ -206,11 +206,17 @@ def main() -> None:
     scroll_up(6)
     ui.record('Customer signs in to live foodordernext-staging and loads migrated Home + photos')
 
-    # 3. Session persistence across native force-stop
+    # 3. Session persistence across native force-stop + Customer Order History tab check
     ui.adb('shell', 'am', 'force-stop', 'com.foodordernext.app')
     ui.adb('shell', 'am', 'start', '-W', '-n', COMPONENT)
     wait_any(identifier='open-search', timeout=45)
-    ui.record('Staging session persists across native force-stop and relaunch')
+    ui.click('open-order-history')
+    wait_any(text='Tất cả', timeout=20)
+    time.sleep(1.0)
+    screenshots['stagingOrderHistory'] = shot('p7-03b-staging-order-history.png')
+    ui.click('tab-home')
+    wait_any(identifier='open-search', timeout=20)
+    ui.record('Staging session persists across native force-stop and Order History tab opens cleanly')
 
     # 4. Open migrated SQL restaurant r1 (Burger King) on REAL cloud Firestore
     click_with_scroll(identifier='shop-r1', max_scrolls=8)

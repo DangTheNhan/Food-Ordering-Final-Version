@@ -1,7 +1,7 @@
 {
   "artifact": "artifacts/releases/FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk",
-  "bytes": 51216476,
-  "sha256": "1a9328748daa7a64352c6e7da729b6faccbdef6204988bebdf9c75c8a4547a87",
+  "bytes": 51217016,
+  "sha256": "59047c68b38e4c840e5e4b4c33bcd25e3e334dd88b1fa3e83c6f3f445c7a1e04",
   "variant": "release",
   "package": "com.foodordernext.app",
   "versionName": "1.0",
@@ -22,7 +22,7 @@
   "signingCertificateSha256": "4e5a11b46417abda0d544956ec3f313e28796f6a082c8559a01ac27caea6f128",
   "signingCertificateSha1": "2173b579e01aa8aca8d2fa95b6c3d938ecea4c37",
   "keystoreStorageNote": "Release keystore stored locally outside Git under work/signing/foodordernext-staging-unified.keystore (gitignored).",
-  "builtAtUtc": "2026-12-07T07:11:38Z",
+  "builtAtUtc": "2026-12-07T07:51:49Z",
   "liveStagingSmokeEvidence": "artifacts/evidence/unification/P7-staging-android-smoke.json",
   "stagingMigrationManifest": "artifacts/evidence/unification/P6-staging-migration.json"
 }

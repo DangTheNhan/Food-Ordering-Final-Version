@@ -87,9 +87,9 @@ export function OrderHistoryScreen({ navigation }) {
   const older = useCallback((count, cursor) => realtimeData.olderOrders({ uid, role: 'customer' }, count, cursor), [uid]);
   const feed = useLiveFeed({ listen, older });
 
-  const filteredItems = useMemo(() => {
+  const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return feed.items.filter(order => {
+    return (feed.rows ?? []).filter(order => {
       if (filter === 'ACTIVE' && ['COMPLETED', 'CANCELLED', 'REJECTED'].includes(order.status)) return false;
       if (filter === 'COMPLETED' && order.status !== 'COMPLETED') return false;
       if (filter === 'CLOSED' && !['CANCELLED', 'REJECTED'].includes(order.status)) return false;
@@ -100,7 +100,7 @@ export function OrderHistoryScreen({ navigation }) {
       }
       return true;
     });
-  }, [feed.items, filter, searchQuery]);
+  }, [feed.rows, filter, searchQuery]);
 
   const header = (
     <View style={styles.historyHeader}>
@@ -129,7 +129,7 @@ export function OrderHistoryScreen({ navigation }) {
 
   return (
     <LiveList
-      feed={{ ...feed, items: filteredItems }}
+      feed={{ ...feed, rows: filteredRows }}
       header={header}
       empty="Bạn chưa có đơn nào phù hợp."
       render={order => (

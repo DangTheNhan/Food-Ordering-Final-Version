@@ -3,14 +3,19 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { formatVnd, PriceTag } from '../src/common/atoms/PriceTag';
 import { CheckoutScreen } from '../src/screens/P03/CheckoutScreen';
+import { OrderHistoryScreen } from '../src/screens/P03/OrderScreens';
 import { customerData, imageUrl } from '../src/services/customerData';
 import { orderData } from '../src/services/orderData';
+import { realtimeData } from '../src/services/realtimeData';
 
 jest.mock('@react-native-firebase/firestore', () => ({}));
-jest.mock('@react-navigation/native', () => ({
-  useIsFocused: () => true,
-  useFocusEffect: jest.fn(),
-}));
+jest.mock('@react-navigation/native', () => {
+  const ReactMod = require('react');
+  return {
+    useIsFocused: () => true,
+    useFocusEffect: cb => ReactMod.useEffect(cb, [cb]),
+  };
+});
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }));
 jest.mock('react-native-vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('../src/firebase/runtime', () => ({
@@ -35,10 +40,20 @@ jest.mock('../src/services/customerData', () => {
     },
   };
 });
-jest.mock('../src/services/orderData', () => ({
-  orderData: {
-    quote: jest.fn(),
-    place: jest.fn(),
+jest.mock('../src/services/orderData', () => {
+  const actual = jest.requireActual('../src/services/orderData');
+  return {
+    ...actual,
+    orderData: {
+      quote: jest.fn(),
+      place: jest.fn(),
+    },
+  };
+});
+jest.mock('../src/services/realtimeData', () => ({
+  realtimeData: {
+    listenOrders: jest.fn(),
+    olderOrders: jest.fn(),
   },
 }));
 
@@ -130,4 +145,29 @@ test('CheckoutScreen enforces D55: Card and E-Wallet stay Demo-only while COD su
     receipt: { orderId: 'ord-real-1', status: 'PENDING', amountDueVnd: 165000 },
     deliveryAddress: '123 Đường A',
   });
+});
+
+test('OrderHistoryScreen renders live rows from useLiveFeed without crashing', async () => {
+  realtimeData.listenOrders.mockImplementation((_scope, _size, next) => {
+    next({
+      rows: [{
+        id: 'ord-hist-1',
+        shopNameSnapshot: 'Burger King',
+        status: 'COMPLETED',
+        grandTotalVnd: 165000,
+        createdAt: { toDate: () => new Date('2026-12-07T07:00:00Z') },
+      }],
+      cursor: null,
+    });
+    return jest.fn();
+  });
+  const navigation = { navigate: jest.fn() };
+  let tree;
+  await act(async () => {
+    tree = create(<OrderHistoryScreen navigation={navigation} />);
+  });
+  const card = tree.root.findByProps({ testID: 'order-ord-hist-1' });
+  expect(card).toBeTruthy();
+  await pressById(tree, 'order-ord-hist-1');
+  expect(navigation.navigate).toHaveBeenCalledWith('CustomerOrderDetail', { orderId: 'ord-hist-1' });
 });

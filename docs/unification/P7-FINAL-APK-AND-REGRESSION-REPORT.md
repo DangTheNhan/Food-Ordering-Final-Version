@@ -9,8 +9,8 @@ Biên nhận JSON: [P7-staging-apk-receipt.json](../../artifacts/evidence/unific
 | Thuộc tính | Giá trị đã xác minh |
 |---|---|
 | File APK | [FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk](../../artifacts/releases/FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk) |
-| Kích thước | `51.216.476 bytes` (~48,8 MB) |
-| APK SHA-256 | `1a9328748daa7a64352c6e7da729b6faccbdef6204988bebdf9c75c8a4547a87` |
+| Kích thước | `51.217.016 bytes` (~48,8 MB) |
+| APK SHA-256 | `59047c68b38e4c840e5e4b4c33bcd25e3e334dd88b1fa3e83c6f3f445c7a1e04` |
 | ABIs | `arm64-v8a`, `x86_64` |
 | Package / Version | `com.foodordernext.app` · `versionName=1.0`, `versionCode=1` |
 | Firebase Project | `foodordernext-staging` (`google-services.json` release gồm `3` OAuth client) |
@@ -44,7 +44,7 @@ Script: [android-unification-p7-staging.py](../../tests/e2e/android-unification-
 | Bộ kiểm thử | Kết quả mới nhất | Bằng chứng |
 |---|---|---|
 | Unit Backend + Contracts + Migration/Seed (`npm test`) | **55/55 PASS** | Chạy sau chỉnh sửa cuối cùng (P6) |
-| Mobile Jest (`apps/mobile`) | **9/9 suites · 51/51 PASS** | Chạy sau chỉnh sửa cuối cùng (P6) |
+| Mobile Jest (`apps/mobile`) | **9/9 suites · 52/52 PASS** | Đã thêm test `OrderHistoryScreen` chống lỗi `feed.rows` |
 | ESLint các file sửa trong P4–P6 | **0 lỗi** | Chạy sau chỉnh sửa cuối cùng (P6) |
 | Firebase Emulator Security Rules & Integration (`run-emulator-tests.mjs --isolated`) | **56/56 PASS** | P5 |
 | Android E2E Hợp nhất trên Emulator (`android-unification-p5.py`) | **15/15 PASS** | [P5-android-smoke.json](../../artifacts/evidence/unification/P5-android-smoke.json) |

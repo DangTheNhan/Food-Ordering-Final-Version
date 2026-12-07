@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSession } from '../auth/SessionContext';
 import { ONBOARDING_STORAGE_KEY, OnboardingScreen } from '../screens/Auth/OnboardingScreen';
@@ -56,24 +57,28 @@ function renderTabIcon(kind) {
   return ({ focused, color, size }) => <Ionicons name={focused ? active : inactive} size={size} color={color} />;
 }
 
-const tabScreenOptions = {
-  headerTintColor: palette.orange,
-  headerShadowVisible: false,
-  headerStyle: { backgroundColor: palette.light },
-  headerTitleStyle: { fontWeight: '800', color: palette.ink },
-  tabBarActiveTintColor: palette.orange,
-  tabBarInactiveTintColor: palette.muted,
-  tabBarStyle: {
-    backgroundColor: '#FFFFFF',
-    borderTopColor: '#F0F0F0',
-    borderTopWidth: 1,
-    height: 62,
-    paddingTop: 6,
-    paddingBottom: 6,
-  },
-  tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-  tabBarBadgeStyle: { backgroundColor: '#FF4B3A', color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
-};
+function useTabScreenOptions() {
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 8);
+  return {
+    headerTintColor: palette.orange,
+    headerShadowVisible: false,
+    headerStyle: { backgroundColor: palette.light },
+    headerTitleStyle: { fontWeight: '800', color: palette.ink },
+    tabBarActiveTintColor: palette.orange,
+    tabBarInactiveTintColor: palette.muted,
+    tabBarStyle: {
+      backgroundColor: '#FFFFFF',
+      borderTopColor: '#F0F0F0',
+      borderTopWidth: 1,
+      height: 58 + bottomPad,
+      paddingTop: 6,
+      paddingBottom: bottomPad,
+    },
+    tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+    tabBarBadgeStyle: { backgroundColor: '#FF4B3A', color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
+  };
+}
 
 function unreadBadge(count) {
   if (!count) return undefined;
@@ -82,6 +87,7 @@ function unreadBadge(count) {
 
 function CustomerTabs() {
   const { unreadCount } = useNotifications();
+  const tabScreenOptions = useTabScreenOptions();
   return <Tab.Navigator screenOptions={tabScreenOptions}>
     <Tab.Screen name="customerHome" component={CustomerHome}
       options={{ headerShown: false, title: 'FoodOrderNext', tabBarLabel: 'Trang chủ', tabBarButtonTestID: 'tab-home', tabBarIcon: renderTabIcon('home') }} />
@@ -102,6 +108,7 @@ function CustomerTabs() {
 function OperatorTabs() {
   const { profile } = useSession();
   const { unreadCount } = useNotifications();
+  const tabScreenOptions = useTabScreenOptions();
   const admin = profile.role === 'admin';
   return <Tab.Navigator screenOptions={tabScreenOptions}>
     <Tab.Screen name={`${profile.role}Home`} component={OperationsHome}
@@ -120,6 +127,7 @@ function OperatorTabs() {
 
 function DriverTabs() {
   const { unreadCount } = useNotifications();
+  const tabScreenOptions = useTabScreenOptions();
   return <Tab.Navigator screenOptions={tabScreenOptions}>
     <Tab.Screen name="driverHome" component={DriverTrips}
       options={{ title: titles.driver, tabBarLabel: 'Chuyến giao', tabBarButtonTestID: 'tab-home', tabBarIcon: renderTabIcon('trips') }} />
