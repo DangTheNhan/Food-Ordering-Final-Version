@@ -43,12 +43,12 @@ export function menuImagePublisher(bucket) {
   };
 }
 
-export function menuImageReader(bucket) {
-  return async (path, foodId) => {
+function readPublishedImage(bucket, verifyMetadata) {
+  return async (path, expectedId) => {
     try {
       const file = bucket.file(path);
       const [info] = await file.getMetadata();
-      if (info.metadata?.state !== 'published' || info.metadata?.foodId !== foodId
+      if (info.metadata?.state !== 'published' || !verifyMetadata(info.metadata, expectedId)
         || !IMAGE_CONTENT_TYPES.includes(info.contentType) || Number(info.size) > MAX_IMAGE_BYTES) return null;
       const [bytes] = await bucket.file(path, { generation: info.generation }).download();
       return { bytes, contentType: info.contentType };
@@ -57,4 +57,12 @@ export function menuImageReader(bucket) {
       throw retry();
     }
   };
+}
+
+export function menuImageReader(bucket) {
+  return readPublishedImage(bucket, (meta, foodId) => meta?.foodId === foodId);
+}
+
+export function shopImageReader(bucket) {
+  return readPublishedImage(bucket, (meta, shopId) => meta?.shopId === shopId);
 }

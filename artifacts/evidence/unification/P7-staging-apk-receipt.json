@@ -1,0 +1,28 @@
+{
+  "artifact": "artifacts/releases/FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk",
+  "bytes": 51216476,
+  "sha256": "1a9328748daa7a64352c6e7da729b6faccbdef6204988bebdf9c75c8a4547a87",
+  "variant": "release",
+  "package": "com.foodordernext.app",
+  "versionName": "1.0",
+  "versionCode": 1,
+  "abis": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "gitBranch": "feat/unify-old-and-new",
+  "gitBaseCommit": "3c0f2b183a9c70a47329e125a1a8cfcf4e36325e",
+  "includesWorkingTreeUnification": "P0-P7 unified old UI + FoodOrderNext features + D54/D55/D56 + Spark HTTPS image fallback",
+  "firebaseProject": "foodordernext-staging",
+  "apiBaseUrl": "https://foodordernext-api-staging.onrender.com/api/v1",
+  "googleSignInOAuthBundled": true,
+  "oauthClientCountInReleaseConfig": 3,
+  "signedAndVerified": true,
+  "signatureSchemeV2": true,
+  "signingCertificateSha256": "4e5a11b46417abda0d544956ec3f313e28796f6a082c8559a01ac27caea6f128",
+  "signingCertificateSha1": "2173b579e01aa8aca8d2fa95b6c3d938ecea4c37",
+  "keystoreStorageNote": "Release keystore stored locally outside Git under work/signing/foodordernext-staging-unified.keystore (gitignored).",
+  "builtAtUtc": "2026-12-07T07:11:38Z",
+  "liveStagingSmokeEvidence": "artifacts/evidence/unification/P7-staging-android-smoke.json",
+  "stagingMigrationManifest": "artifacts/evidence/unification/P6-staging-migration.json"
+}

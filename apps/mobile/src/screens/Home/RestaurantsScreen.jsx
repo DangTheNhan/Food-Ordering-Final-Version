@@ -1,80 +1,68 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { Theme } from '../../theme';
-import { FoodService } from '../../services/FoodService';
+import { customerData, imageUrl } from '../../services/customerData';
+import { formatVnd } from '../../common/atoms/PriceTag';
+import { PagedList } from '../P02/CustomerUI';
+
+function ShopImage({ path, fallbackUrl }) {
+  const uri = imageUrl(path, fallbackUrl);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [uri]);
+  if (uri && !failed) {
+    return <Image source={{ uri }} style={styles.image} resizeMode="cover" onError={() => setFailed(true)} />;
+  }
+  return (
+    <View style={[styles.image, styles.fallback]}>
+      <Icon name="storefront-outline" size={32} color={Theme.colors.primary} />
+    </View>
+  );
+}
 
 export default function RestaurantsScreen({ navigation }) {
-  const [restaurants, setRestaurants] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchRestaurants = async () => {
-      try {
-        const data = await FoodService.getNearbyRestaurants();
-        setRestaurants(data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchRestaurants();
-  }, []);
-
-  if (loading) {
-    return (
-      <SafeAreaView style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color={Theme.colors.primary} />
-      </SafeAreaView>
-    );
-  }
+  const load = useCallback(cursor => customerData.shops(cursor), []);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.8}>
-          <Icon name="arrow-back" size={24} color={Theme.colors.text.primaryLight} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Nearby Restaurants</Text>
-        <View style={{ width: 44 }} />
-      </View>
-      <FlatList
-        data={restaurants}
-        keyExtractor={(item) => item.id}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
-        renderItem={({ item }) => (
-          <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={() => navigation.navigate('RestaurantDetail', { restaurantId: item.id })}>
-            <Image source={{ uri: item.imageUrl }} style={styles.image} resizeMode="cover" />
-            <View style={styles.info}>
-              <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
-              <View style={styles.meta}>
-                <Icon name="star" size={14} color="#FFD700" />
-                <Text style={styles.rating}>{item.rating}</Text>
-                <Icon name="location" size={12} color={Theme.colors.text.secondary} style={{ marginLeft: 12, marginRight: 4 }} />
-                <Text style={styles.distance}>{item.distance}</Text>
-              </View>
+    <PagedList
+      load={load}
+      empty="Chưa có quán nào đang hoạt động."
+      render={item => (
+        <TouchableOpacity
+          testID={`shop-${item.id}`}
+          style={styles.card}
+          activeOpacity={0.9}
+          onPress={() => navigation.navigate('Shop', { shopId: item.id })}
+        >
+          <ShopImage path={item.imagePath} fallbackUrl={item.legacyImageUrl} />
+          <View style={styles.info}>
+            <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
+            <Text style={styles.address} numberOfLines={1}>{item.addressText || 'Khuôn viên'}</Text>
+            <View style={styles.meta}>
+              <Icon name="star" size={14} color="#F59E0B" />
+              <Text style={styles.rating}>
+                {item.ratingCount > 0 ? item.ratingAverage.toFixed(1) : item.legacyRating ? `${item.legacyRating.toFixed(1)} (kế thừa)` : 'Mới'}
+              </Text>
+              <Text style={styles.fee}>· Phí giao {formatVnd(item.deliveryFeeVnd)}</Text>
             </View>
-          </TouchableOpacity>
-        )}
-      />
-    </SafeAreaView>
+          </View>
+        </TouchableOpacity>
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Theme.colors.background.light },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Theme.spacing.l, paddingVertical: Theme.spacing.m },
-  backBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: Theme.colors.surface.light, justifyContent: 'center', alignItems: 'center', ...Theme.shadows.light },
-  headerTitle: { ...Theme.typography.h2, color: Theme.colors.text.primaryLight, fontWeight: '700' },
-  listContent: { paddingHorizontal: Theme.spacing.l, paddingBottom: Theme.spacing.xxxl, paddingTop: Theme.spacing.s },
-  card: { backgroundColor: Theme.colors.surface.light, borderRadius: Theme.radius.xl, marginBottom: Theme.spacing.l, overflow: 'hidden', ...Theme.shadows.medium },
-  image: { width: '100%', height: 160, backgroundColor: Theme.colors.border },
-  info: { padding: Theme.spacing.l },
-  name: { ...Theme.typography.h3, color: Theme.colors.text.primaryLight, marginBottom: 6 },
-  meta: { flexDirection: 'row', alignItems: 'center' },
-  rating: { ...Theme.typography.body2, color: Theme.colors.text.primaryLight, fontWeight: '700', marginLeft: 4 },
-  distance: { ...Theme.typography.body2, color: Theme.colors.text.secondary },
+  card: {
+    flexDirection: 'row', backgroundColor: Theme.colors.surface.light, borderRadius: Theme.radius.large,
+    padding: Theme.spacing.m, marginBottom: Theme.spacing.s, alignItems: 'center', ...Theme.shadows.light,
+  },
+  image: { width: 82, height: 82, borderRadius: 16, backgroundColor: Theme.colors.border },
+  fallback: { justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFF0ED' },
+  info: { flex: 1, marginLeft: Theme.spacing.m, gap: 4 },
+  name: { ...Theme.typography.h3, color: Theme.colors.text.primaryLight, fontWeight: '800', fontSize: 17 },
+  address: { ...Theme.typography.body2, color: Theme.colors.text.secondary },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  rating: { ...Theme.typography.caption, color: Theme.colors.text.primaryLight, fontWeight: '700' },
+  fee: { ...Theme.typography.caption, color: Theme.colors.text.secondary },
 });

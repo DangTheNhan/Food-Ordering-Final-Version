@@ -26,7 +26,7 @@ try {
     orderChat: new OrderChat(services.firestore), notificationDelivery,
     ai: new FoodOrderAi(new AiRepository(services.firestore, { allowFixture: config.mode === 'emulator' }),
       new OllamaGateway(modelConfig)),
-    operations: { catalog: new CatalogOperations(services.firestore, services.publishMenuImage, services.readMenuImage),
+    operations: { catalog: new CatalogOperations(services.firestore, services.publishMenuImage, services.readMenuImage, services.readShopImage),
       adminUsers: new AdminOperations(services.firestore) } });
   const server = app.listen(config.port, config.bindHost, () => {
     stopWorker = startOutboxWorker(new OutboxWorker({ db: services.firestore, delivery: notificationDelivery, send: services.sendPush }));

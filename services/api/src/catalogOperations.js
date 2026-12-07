@@ -26,10 +26,11 @@ function nameFields(name) {
 }
 
 export class CatalogOperations {
-  constructor(db, publishMenuImage, readMenuImage) {
+  constructor(db, publishMenuImage, readMenuImage, readShopImage = null) {
     this.db = db;
     this.publishMenuImage = publishMenuImage;
     this.readMenuImage = readMenuImage;
+    this.readShopImage = readShopImage;
   }
 
   shops(actor, cursor) {
@@ -79,6 +80,14 @@ export class CatalogOperations {
     const shop = await this.db.collection('shops').doc(food.shopId).get();
     if (shop.get('active') !== true || !this.readMenuImage) throw notFound();
     const result = await this.readMenuImage(food.imagePath, foodId);
+    if (!result) throw notFound();
+    return result;
+  }
+
+  async publicShopImage(shopId) {
+    const shop = (await this.db.collection('shops').doc(shopId).get()).data();
+    if (shop?.active !== true || !shop.imagePath?.startsWith(`shops/${shopId}/cover/`) || !this.readShopImage) throw notFound();
+    const result = await this.readShopImage(shop.imagePath, shopId);
     if (!result) throw notFound();
     return result;
   }

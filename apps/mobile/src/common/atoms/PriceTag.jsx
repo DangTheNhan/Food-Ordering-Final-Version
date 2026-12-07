@@ -2,16 +2,24 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Theme } from '../../theme';
 
-export const PriceTag = ({ price, originalPrice, currency = '$', style, textStyle }) => {
+const vndFormatter = new Intl.NumberFormat('vi-VN');
+
+export function formatVnd(amount) {
+  const value = Number.isFinite(Number(amount)) ? Math.round(Number(amount)) : 0;
+  return `${vndFormatter.format(value)} đ`;
+}
+
+export const PriceTag = ({ price, priceVnd, originalPrice, originalPriceVnd, style, textStyle }) => {
+  const current = priceVnd ?? price ?? 0;
+  const original = originalPriceVnd ?? originalPrice;
   return (
     <View style={[styles.container, style]}>
-      {originalPrice && (
+      {original != null && original > current ? (
         <Text style={[styles.originalPrice, textStyle]}>
-          {currency}{originalPrice.toFixed(2)}
+          {formatVnd(original)}
         </Text>
-      )}
-      <Text style={[styles.currency, textStyle]}>{currency}</Text>
-      <Text style={[styles.price, textStyle]}>{price.toFixed(2)}</Text>
+      ) : null}
+      <Text style={[styles.price, textStyle]}>{formatVnd(current)}</Text>
     </View>
   );
 };
@@ -20,20 +28,15 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'baseline',
-  },
-  currency: {
-    ...Theme.typography.body2,
-    fontWeight: '700',
-    color: Theme.colors.primary,
-    marginRight: 2,
+    flexWrap: 'wrap',
   },
   price: {
-    ...Theme.typography.h3,
-    fontWeight: '700',
-    color: Theme.colors.text.primaryLight,
+    ...Theme.typography.subtitle1,
+    fontWeight: '800',
+    color: Theme.colors.primary,
   },
   originalPrice: {
-    ...Theme.typography.body2,
+    ...Theme.typography.caption,
     color: Theme.colors.text.secondary,
     textDecorationLine: 'line-through',
     marginRight: 6,

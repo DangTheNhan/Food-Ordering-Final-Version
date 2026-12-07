@@ -1,0 +1,130 @@
+{
+  "phase": "P5-unification-android-emulator",
+  "runAtUtc": "2026-12-07T06:34:26.194306+00:00",
+  "serial": "emulator-5554",
+  "environment": "Firebase Emulators (Auth 9099, Firestore 18080, Storage 9199) + Express API 5000 + Android Emulator debug APK",
+  "status": "PASS",
+  "steps": [
+    {
+      "case": "Cold start displays unified Onboarding and Login with Email + Google entry",
+      "result": "PASS"
+    },
+    {
+      "case": "Customer logs in and unified Home loads live Firestore catalog",
+      "result": "PASS"
+    },
+    {
+      "case": "Customer session persists across native force-stop and cold relaunch",
+      "result": "PASS"
+    },
+    {
+      "case": "Migrated SQL restaurant r1 (Burger King) and VND menu items render on Android",
+      "result": "PASS"
+    },
+    {
+      "case": "Search finds migrated SQL menu item Classic Cheeseburger",
+      "result": "PASS"
+    },
+    {
+      "case": "Customer places COD order with D55 demo payment guard verified and cancels pending order",
+      "result": "PASS"
+    },
+    {
+      "case": "Customer Order Detail receives realtime Firestore status updates through DELIVERING",
+      "result": "PASS"
+    },
+    {
+      "case": "DeliveryTrackingScreen renders live driver coordinates from Firestore",
+      "result": "PASS"
+    },
+    {
+      "case": "Two-way realtime order chat delivers customer and merchant messages",
+      "result": "PASS"
+    },
+    {
+      "case": "Completed COD unlocks single verified review and updates live",
+      "result": "PASS"
+    },
+    {
+      "case": "Customer Notification Inbox loads live Firestore notifications",
+      "result": "PASS"
+    },
+    {
+      "case": "AI Menu Assistant renders honest provider status without fabricated dishes",
+      "result": "PASS"
+    },
+    {
+      "case": "Merchant role opens unified shop ops dashboard and daily report",
+      "result": "PASS"
+    },
+    {
+      "case": "Driver role opens unified assigned trips and inbox tabs",
+      "result": "PASS"
+    },
+    {
+      "case": "Admin role opens unified operations and user management screens",
+      "result": "PASS"
+    }
+  ],
+  "checks": {
+    "lockedAccountRejected": true,
+    "migratedMediaHttp": [
+      {
+        "path": "/shops/r1/image",
+        "status": 200,
+        "contentType": "image/jpeg",
+        "bytes": 133309
+      },
+      {
+        "path": "/menu-items/1/image",
+        "status": 200,
+        "contentType": "image/jpeg",
+        "bytes": 74152
+      },
+      {
+        "path": "/menu-items/27/image",
+        "status": 200,
+        "contentType": "image/jpeg",
+        "bytes": 95832
+      }
+    ],
+    "firstOrderCancelled": "9yd0Yd5NJ2bj55H9UuB6",
+    "secondOrderCompleted": "gADwu6vSoSIU0iqYY1qb",
+    "aiAssistantObservedTexts": [
+      "Trợ lý chọn món",
+      "Trợ lý chọn món",
+      "Quán campus demo 1",
+      "Bạn muốn ăn gì?",
+      "Com ga cho 2 nguoi",
+      "Số người",
+      "2",
+      "Ngân sách món (VND, tùy chọn)",
+      "Ưu tiên giá",
+      "Nhiều món",
+      "Tìm món phù hợp",
+      "Kết quả dự phòng",
+      "13:31:54 7/12/2026",
+      "Tổng tiền món và tùy chọn, chưa gồm phí giao.",
+      "2 × Cơm gà demo"
+    ],
+    "adminUserCount": 9
+  },
+  "screenshots": {
+    "onboarding": "artifacts/evidence/unification/screenshots/01-onboarding.png",
+    "login": "artifacts/evidence/unification/screenshots/02-login.png",
+    "customerHome": "artifacts/evidence/unification/screenshots/03-customer-home.png",
+    "migratedShopR1": "artifacts/evidence/unification/screenshots/04-migrated-shop-r1.png",
+    "migratedMenuR1": "artifacts/evidence/unification/screenshots/04b-migrated-menu-r1.png",
+    "searchMigrated": "artifacts/evidence/unification/screenshots/05-search-migrated.png",
+    "checkoutD55Guard": "artifacts/evidence/unification/screenshots/06-checkout-d55-demo-guard.png",
+    "orderReceipt": "artifacts/evidence/unification/screenshots/07-order-receipt.png",
+    "deliveryTracking": "artifacts/evidence/unification/screenshots/08-order-tracking-live.png",
+    "orderChat": "artifacts/evidence/unification/screenshots/09-order-chat.png",
+    "customerInbox": "artifacts/evidence/unification/screenshots/09b-customer-inbox.png",
+    "aiAssistant": "artifacts/evidence/unification/screenshots/09c-ai-assistant.png",
+    "merchantReport": "artifacts/evidence/unification/screenshots/10-merchant-report.png",
+    "driverTrips": "artifacts/evidence/unification/screenshots/11-driver-trips.png",
+    "adminOps": "artifacts/evidence/unification/screenshots/12-admin-ops.png",
+    "adminUsers": "artifacts/evidence/unification/screenshots/12b-admin-users.png"
+  }
+}

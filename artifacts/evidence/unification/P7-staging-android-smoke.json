@@ -1,0 +1,54 @@
+{
+  "phase": "P7-unification-staging-release-apk",
+  "runAtUtc": "2026-12-07T07:28:40.483987+00:00",
+  "serial": "emulator-5554",
+  "apk": "artifacts/releases/FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk",
+  "firebaseProject": "foodordernext-staging",
+  "apiBaseUrl": "https://foodordernext-api-staging.onrender.com/api/v1",
+  "status": "PASS",
+  "steps": [
+    {
+      "case": "Standalone release APK cold starts to Onboarding and Login (with Google Sign-In button)",
+      "result": "PASS"
+    },
+    {
+      "case": "Customer signs in to live foodordernext-staging and loads migrated Home + photos",
+      "result": "PASS"
+    },
+    {
+      "case": "Staging session persists across native force-stop and relaunch",
+      "result": "PASS"
+    },
+    {
+      "case": "Live staging Firestore serves migrated shop r1 (Burger King) and VND menu items with photos",
+      "result": "PASS"
+    },
+    {
+      "case": "Live staging Search locates migrated Classic Cheeseburger",
+      "result": "PASS"
+    },
+    {
+      "case": "Live Render HTTPS server quote (150.000 + 15.000 = 165.000 d) and D55 demo guard verified on staging",
+      "result": "PASS"
+    },
+    {
+      "case": "Merchant role opens live staging operations and daily report",
+      "result": "PASS"
+    },
+    {
+      "case": "Driver role opens live staging assigned trips and inbox tabs",
+      "result": "PASS"
+    }
+  ],
+  "screenshots": {
+    "onboarding": "artifacts/evidence/unification/p7-screenshots/p7-01-onboarding.png",
+    "login": "artifacts/evidence/unification/p7-screenshots/p7-02-login.png",
+    "stagingHome": "artifacts/evidence/unification/p7-screenshots/p7-03-staging-home.png",
+    "stagingShopR1": "artifacts/evidence/unification/p7-screenshots/p7-04-staging-shop-r1.png",
+    "stagingMenuR1": "artifacts/evidence/unification/p7-screenshots/p7-04b-staging-menu-r1.png",
+    "stagingSearch": "artifacts/evidence/unification/p7-screenshots/p7-05-staging-search.png",
+    "stagingCheckoutQuoteD55": "artifacts/evidence/unification/p7-screenshots/p7-06-staging-checkout-quote-d55.png",
+    "stagingMerchant": "artifacts/evidence/unification/p7-screenshots/p7-07-staging-merchant.png",
+    "stagingDriver": "artifacts/evidence/unification/p7-screenshots/p7-08-staging-driver.png"
+  }
+}

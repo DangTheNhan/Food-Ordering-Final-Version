@@ -6,7 +6,7 @@ import { getStorage } from 'firebase-admin/storage';
 import { getMessaging } from 'firebase-admin/messaging';
 import { IMAGE_CONTENT_TYPES, MAX_IMAGE_BYTES } from '@foodordernext/contracts';
 import { ApiError } from './errors.js';
-import { menuImagePublisher, menuImageReader } from './menuMedia.js';
+import { menuImagePublisher, menuImageReader, shopImageReader } from './menuMedia.js';
 
 export function createFirebaseServices(config) {
   if (config.mode === 'emulator') {
@@ -27,6 +27,7 @@ export function createFirebaseServices(config) {
     auth, firestore, storage,
     publishMenuImage: menuImagePublisher(storage.bucket()),
     readMenuImage: menuImageReader(storage.bucket()),
+    readShopImage: shopImageReader(storage.bucket()),
     sendPush: config.mode === 'production' && config.fcmEnabled ? message => getMessaging(app).send(message) : null,
     verifyIdToken: token => auth.verifyIdToken(token, true),
     async validateAvatar(uid, objectPath) {

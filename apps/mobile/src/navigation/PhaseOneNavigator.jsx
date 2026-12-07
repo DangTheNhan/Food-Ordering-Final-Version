@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSession } from '../auth/SessionContext';
+import { ONBOARDING_STORAGE_KEY, OnboardingScreen } from '../screens/Auth/OnboardingScreen';
 import {
   ChangePasswordScreen, EditProfileScreen, LoginScreen, ProfileScreen,
   RegisterScreen, ResetPasswordScreen, RoleHomeScreen, SessionGateScreen, VerifyEmailScreen,
@@ -13,6 +15,13 @@ import { palette } from '../screens/P02/CustomerUI';
 import { CustomerHome, FavoritesScreen, FoodScreen, MenuScreen, ShopScreen } from '../screens/P02/CatalogScreens';
 import { CartScreen, CustomerAccountScreen } from '../screens/P02/CartScreens';
 import { AddressFormScreen, AddressesScreen, HelpScreen, SettingsScreen } from '../screens/P02/AccountScreens';
+import SearchScreen from '../screens/Home/SearchScreen';
+import FilterScreen from '../screens/Home/FilterScreen';
+import RestaurantsScreen from '../screens/Home/RestaurantsScreen';
+import PopularFoodsScreen from '../screens/Home/PopularFoodsScreen';
+import FlashSaleScreen from '../screens/Home/FlashSaleScreen';
+import RecommendedFoodsScreen from '../screens/Home/RecommendedFoodsScreen';
+import PaymentScreen from '../screens/Cart/PaymentScreen';
 import { CheckoutScreen } from '../screens/P03/CheckoutScreen';
 import { OrderDetailScreen, OrderHistoryScreen, OrderSuccessScreen, ReviewScreen } from '../screens/P03/OrderScreens';
 import { OperationsHome, OperationsShop, ShopReport, ShopSettings } from '../screens/P04/ShopScreens';
@@ -56,14 +65,14 @@ const tabScreenOptions = {
   tabBarInactiveTintColor: palette.muted,
   tabBarStyle: {
     backgroundColor: '#FFFFFF',
-    borderTopColor: palette.border,
+    borderTopColor: '#F0F0F0',
     borderTopWidth: 1,
     height: 62,
     paddingTop: 6,
     paddingBottom: 6,
   },
   tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-  tabBarBadgeStyle: { backgroundColor: '#D93025', color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
+  tabBarBadgeStyle: { backgroundColor: '#FF4B3A', color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
 };
 
 function unreadBadge(count) {
@@ -75,7 +84,7 @@ function CustomerTabs() {
   const { unreadCount } = useNotifications();
   return <Tab.Navigator screenOptions={tabScreenOptions}>
     <Tab.Screen name="customerHome" component={CustomerHome}
-      options={{ title: 'FoodOrderNext', tabBarLabel: 'Trang chủ', tabBarButtonTestID: 'tab-home', tabBarIcon: renderTabIcon('home') }} />
+      options={{ headerShown: false, title: 'FoodOrderNext', tabBarLabel: 'Trang chủ', tabBarButtonTestID: 'tab-home', tabBarIcon: renderTabIcon('home') }} />
     <Tab.Screen name="CustomerCart" component={CartScreen}
       options={{ title: 'Giỏ hàng', tabBarLabel: 'Giỏ hàng', tabBarButtonTestID: 'open-cart', tabBarIcon: renderTabIcon('cart') }} />
     <Tab.Screen name="CustomerOrderHistory" component={OrderHistoryScreen}
@@ -126,11 +135,36 @@ function DriverTabs() {
 
 export function PhaseOneNavigator() {
   const session = useSession();
-  if (session.phase === 'loading' || session.phase === 'locked' || session.phase === 'error') {
+  const [onboardingChecked, setOnboardingChecked] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    AsyncStorage.getItem(ONBOARDING_STORAGE_KEY)
+      .then(val => {
+        if (mounted) {
+          setShowOnboarding(val !== 'true');
+          setOnboardingChecked(true);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setShowOnboarding(false);
+          setOnboardingChecked(true);
+        }
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  if (session.phase === 'loading' || session.phase === 'locked' || session.phase === 'error' || !onboardingChecked) {
     return <SessionGateScreen />;
   }
   if (session.phase === 'needsVerification') { return <VerifyEmailScreen />; }
   const ready = session.phase === 'ready';
+  if (!ready && showOnboarding) {
+    return <OnboardingScreen onFinish={() => setShowOnboarding(false)} />;
+  }
+
   const customer = ready && session.profile.role === 'customer';
   const admin = ready && session.profile.role === 'admin';
   const operator = admin || (ready && session.profile.role === 'merchant');
@@ -150,15 +184,23 @@ export function PhaseOneNavigator() {
       {ready ? <>
         <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
         <Stack.Screen name="OrderChat" component={OrderChatScreen} options={{ title: 'Tin nhắn' }} />
+        <Stack.Screen name="NotificationInbox" component={NotificationInbox} options={{ title: 'Thông báo' }} />
         <Stack.Screen name="NotificationSettings" component={NotificationSettings} options={{ title: 'Cài đặt thông báo' }} />
         {driver ? <Stack.Screen name="DriverOrderDetail" component={DriverOrderDetail} options={{ title: 'Chi tiết chuyến' }} /> : null}
         {customer ? <>
+          <Stack.Screen name="Search" component={SearchScreen} options={{ title: 'Tìm kiếm món' }} />
+          <Stack.Screen name="FilterModal" component={FilterScreen} options={{ presentation: 'modal', title: 'Bộ lọc' }} />
+          <Stack.Screen name="Restaurants" component={RestaurantsScreen} options={{ title: 'Quán đang mở' }} />
+          <Stack.Screen name="PopularFoods" component={PopularFoodsScreen} options={{ title: 'Món phổ biến' }} />
+          <Stack.Screen name="FlashSale" component={FlashSaleScreen} options={{ title: 'Flash Sale' }} />
+          <Stack.Screen name="RecommendedFoods" component={RecommendedFoodsScreen} options={{ title: 'Gợi ý cho bạn' }} />
           <Stack.Screen name="Shop" component={ShopScreen} options={{ title: 'Thông tin quán' }} />
           <Stack.Screen name="ShopMenu" component={MenuScreen} options={{ title: 'Thực đơn' }} />
           <Stack.Screen name="MenuAssistant" component={MenuAssistant} options={{ title: 'Trợ lý chọn món' }} />
           <Stack.Screen name="Food" component={FoodScreen} options={{ title: 'Chi tiết món' }} />
           <Stack.Screen name="CustomerFavorites" component={FavoritesScreen} options={{ title: 'Yêu thích' }} />
           <Stack.Screen name="CheckoutDraft" component={CheckoutScreen} options={{ title: 'Thanh toán COD' }} />
+          <Stack.Screen name="Payment" component={PaymentScreen} options={{ title: 'Phương thức thanh toán' }} />
           <Stack.Screen name="CustomerOrderSuccess" component={OrderSuccessScreen} options={{ title: 'Đã gửi đơn' }} />
           <Stack.Screen name="CustomerOrderDetail" component={OrderDetailScreen} options={{ title: 'Chi tiết đơn' }} />
           <Stack.Screen name="CustomerDeliveryTracking" component={DeliveryTrackingScreen} options={{ title: 'Vị trí giao hàng' }} />

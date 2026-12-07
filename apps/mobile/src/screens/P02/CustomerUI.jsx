@@ -4,7 +4,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { imageUrl } from '../../services/customerData';
 
-export const palette = { ink: '#272017', muted: '#655D52', orange: '#A33416', light: '#FDF8F1', card: '#FFFFFF', border: '#EBDDCE' };
+import { Theme } from '../../theme';
+
+export const palette = {
+  ink: Theme.colors.text.primaryLight,
+  muted: Theme.colors.text.secondary,
+  orange: Theme.colors.primary,
+  light: Theme.colors.background.light,
+  card: Theme.colors.surface.light,
+  border: Theme.colors.border,
+};
 const formatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 export const money = amount => formatter.format(amount);
 const readError = error => error.status === 403 || error.code?.includes('permission-denied')
@@ -142,8 +151,8 @@ export function Tile({ title, detail, trailing, onPress, testID }) {
   </Pressable>;
 }
 
-export function FoodPhoto({ path, name }) {
-  const uri = imageUrl(path);
+export function FoodPhoto({ path, fallbackUrl, name }) {
+  const uri = imageUrl(path, fallbackUrl);
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [uri]);
   return uri && !failed ? <Image accessibilityLabel={name} source={{ uri }} style={styles.photo} onError={() => setFailed(true)} />
@@ -153,34 +162,34 @@ export function FoodPhoto({ path, name }) {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: palette.light },
   body: { paddingHorizontal: 18, paddingVertical: 18, gap: 12 },
-  heading: { color: palette.ink, fontWeight: '800', fontSize: 28 },
+  heading: { color: palette.ink, fontWeight: '800', fontSize: 26 },
   label: { color: palette.ink, fontWeight: '700', fontSize: 16 },
   muted: { color: palette.muted, fontSize: 14, lineHeight: 20 },
   card: {
-    backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRadius: 16, padding: 15, gap: 9,
-    shadowColor: '#272017', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2,
+    backgroundColor: palette.card, borderWidth: 1, borderColor: '#F0F0F0', borderRadius: 20, padding: 16, gap: 9,
+    ...Theme.shadows.light,
   },
   tile: {
-    backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRadius: 16,
-    minHeight: 66, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 10,
-    shadowColor: '#272017', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2,
+    backgroundColor: palette.card, borderWidth: 1, borderColor: '#F0F0F0', borderRadius: 20,
+    minHeight: 68, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 10,
+    ...Theme.shadows.light,
   },
   copy: { flex: 1, gap: 4 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   field: { gap: 6 },
   input: { backgroundColor: palette.card, color: palette.ink, borderRadius: 12, borderColor: palette.border,
-    borderWidth: 1, minHeight: 46, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
-  button: { backgroundColor: palette.orange, borderRadius: 12, minHeight: 45, paddingHorizontal: 14, paddingVertical: 10,
-    alignItems: 'center', justifyContent: 'center' },
-  outline: { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border },
+    borderWidth: 1, minHeight: 48, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16 },
+  button: { backgroundColor: palette.orange, borderRadius: 999, minHeight: 48, paddingHorizontal: 18, paddingVertical: 12,
+    alignItems: 'center', justifyContent: 'center', ...Theme.shadows.light },
+  outline: { backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, elevation: 0, shadowOpacity: 0 },
   buttonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   outlineText: { color: palette.orange, fontSize: 14, fontWeight: '700' },
   dim: { opacity: 0.55 },
-  choice: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, backgroundColor: palette.card,
-    borderWidth: 1, borderColor: palette.border, borderRadius: 20 },
-  selected: { backgroundColor: '#FCE5D5', borderColor: palette.orange },
-  notice: { color: '#8C2816', backgroundColor: '#FBE7DC', borderRadius: 10, padding: 11 },
-  success: { color: '#245139', backgroundColor: '#E5F2E8' },
-  photo: { width: '100%', height: 200, borderRadius: 14 },
-  photoFallback: { minHeight: 78, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F3E8DA', borderRadius: 14 },
+  choice: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, backgroundColor: palette.card,
+    borderWidth: 1, borderColor: palette.border, borderRadius: 999 },
+  selected: { backgroundColor: '#FFF0ED', borderColor: palette.orange },
+  notice: { color: '#B42318', backgroundColor: '#FEE4E2', borderRadius: 12, padding: 12 },
+  success: { color: '#1B5E20', backgroundColor: '#E8F5E9' },
+  photo: { width: '100%', height: 210, borderRadius: 20 },
+  photoFallback: { minHeight: 96, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F3EFEA', borderRadius: 20 },
 });

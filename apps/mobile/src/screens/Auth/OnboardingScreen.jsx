@@ -1,11 +1,13 @@
 import React, { useRef, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, Animated, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Theme } from '../../theme';
 import { PrimaryButton, SecondaryButton } from '../../common';
 import { ONBOARDING_DATA } from '../../constants/onboardingData';
 import { useOnboardingAnimation } from '../../hooks/useOnboardingAnimation';
-import { useAuthStore } from '../../stores/authStore';
+
+export const ONBOARDING_STORAGE_KEY = '@foodordernext/has_seen_onboarding';
 
 // Render 3D illustration image in FlatList for a premium feel
 const OnboardingSlide = React.memo(({ item, width }) => (
@@ -20,11 +22,10 @@ const OnboardingSlide = React.memo(({ item, width }) => (
   </View>
 ));
 
-export const OnboardingScreen = ({ navigation }) => {
+export const OnboardingScreen = ({ navigation, onFinish }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const slidesRef = useRef(null);
   const { onScroll, getDotStyle, width } = useOnboardingAnimation();
-  const completeOnboarding = useAuthStore(state => state.completeOnboarding);
   const insets = useSafeAreaInsets();
 
   const viewableItemsChanged = useRef(({ viewableItems }) => {
@@ -36,19 +37,12 @@ export const OnboardingScreen = ({ navigation }) => {
   const viewConfig = useRef({ viewAreaCoveragePercentThreshold: 50 }).current;
 
   const handleFinish = async () => {
-    await completeOnboarding();
-    navigation.reset({
-      index: 0,
-      routes: [
-        {
-          name: 'Auth',
-          state: {
-            index: 0,
-            routes: [{ name: 'Login' }],
-          },
-        },
-      ],
-    });
+    await AsyncStorage.setItem(ONBOARDING_STORAGE_KEY, 'true').catch(() => {});
+    if (typeof onFinish === 'function') {
+      onFinish();
+    } else {
+      navigation.replace('Login');
+    }
   };
 
   const scrollToNext = () => {

@@ -1,0 +1,42 @@
+{
+  "mode": "DRY_RUN",
+  "writes": 0,
+  "batchId": "legacy-sql-v1",
+  "sourcePath": "C:\\Users\\dangt\\Documents\\Codex\\FoodOrderNext\\work\\legacy-foodOrder_Mobile\\FoodOrderingDB_Backup.sql",
+  "sourceSha256": "6fa7afd16bf7c7da7d43cc29441756ded485d715e7472b320ad52bc2077e3c93",
+  "sourceGeneratedAt": "2026-08-10T02:05:43.773Z",
+  "usdToVndRate": 25000,
+  "sourceCounts": {
+    "Users": 3,
+    "Categories": 5,
+    "Restaurants": 7,
+    "Foods": 26,
+    "Orders": 1,
+    "OrderDetails": 1
+  },
+  "excludedCounts": {
+    "UsersPiiExcluded": 3,
+    "CategoryAllSentinelExcluded": 1
+  },
+  "targetCounts": {
+    "merchantOwnerUsers": 1,
+    "categories": 4,
+    "shops": 7,
+    "menuItems": 26,
+    "orders": 1,
+    "orderEvents": 1,
+    "totalDocuments": 40,
+    "storageAssets": 33
+  },
+  "rejectedRecords": [],
+  "discrepancies": [
+    {
+      "orderId": "ORD-20E359AC",
+      "note": "SQL Orders.total_price=14.38 exceeds OrderDetails sum=11.99 by 2.39 USD; mapped remainder (60000 VND) to legacy deliveryFeeVnd."
+    }
+  ],
+  "mediaChecked": true,
+  "mediaVerifiedCount": 33,
+  "mediaFailures": [],
+  "manifestHash": "154e612aff040baf8806a8e119112e6792aa3cfadc11509e076bfae405171489"
+}

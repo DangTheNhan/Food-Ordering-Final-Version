@@ -1,61 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { Theme } from '../../theme';
 import { useFilterStore } from '../../stores/filterStore';
-import { FoodService } from '../../services/FoodService';
+import { customerData } from '../../services/customerData';
 
 export default function FilterScreen({ navigation }) {
   const filters = useFilterStore(state => state.filters);
   const setFilter = useFilterStore(state => state.setFilter);
   const resetFilters = useFilterStore(state => state.resetFilters);
   const insets = useSafeAreaInsets();
-
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState([{ id: 'all', name: 'Tất cả' }]);
 
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const data = await FoodService.getCategories();
-        setCategories(data);
-      } catch (error) {
-        console.error('Failed to load categories', error);
-      }
-    };
-    fetchCategories();
+    customerData.categories()
+      .then(rows => setCategories([{ id: 'all', name: 'Tất cả' }, ...rows]))
+      .catch(() => {});
   }, []);
 
   const priceRanges = [
-    { id: 'all', label: 'All Prices' },
-    { id: 'cheap', label: 'Under $10' },
-    { id: 'expensive', label: '$10 & Above' },
+    { id: 'all', label: 'Mọi mức giá' },
+    { id: 'cheap', label: 'Dưới 200.000 đ' },
+    { id: 'expensive', label: 'Từ 200.000 đ trở lên' },
   ];
 
-  const ratings = [
-    { id: 0, label: 'Any' },
-    { id: 4.0, label: '4.0+' },
-    { id: 4.5, label: '4.5+' },
-  ];
-
-  const deliveryTimes = [
-    { id: 'any', label: 'Any Time' },
-    { id: 'under_20', label: 'Under 20 min' },
-    { id: 'under_40', label: 'Under 40 min' },
-  ];
-
-  // ─── Filter Section Card ────────────────────────────────────────────────────
   const renderFilterGroup = (title, options, selectedId, filterKey) => (
     <View style={styles.filterCard}>
       <Text style={styles.sectionTitle}>{title}</Text>
       <View style={styles.chipGroup}>
-        {options.map((option) => {
+        {options.map(option => {
           const isActive = selectedId === option.id;
           return (
             <TouchableOpacity
@@ -75,176 +48,60 @@ export default function FilterScreen({ navigation }) {
   );
 
   return (
-    <View style={[styles.container, { paddingTop: Math.max(insets.top, 24) }]}>
+    <View style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: Math.max(insets.bottom, Theme.spacing.l) + 140 },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, Theme.spacing.l) + 100 }]}
       >
-        {/* 1. Premium Header with Close + Reset */}
-        <View style={styles.headerRow}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.closeBtn}
-            activeOpacity={0.8}
-          >
-            <Icon name="close" size={24} color={Theme.colors.text.primaryLight} />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={resetFilters} activeOpacity={0.7}>
-            <Text style={styles.resetText}>Reset All</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* 2. Hero Header */}
-        <View style={styles.heroHeader}>
-          <Text style={styles.heroTitle}>Filters</Text>
-          <Text style={styles.heroSubtitle}>Find exactly what you're craving.</Text>
-        </View>
-
-        {/* 3. Filter Section Cards */}
-        {renderFilterGroup('Category', categories, filters.category, 'category')}
-        {renderFilterGroup('Price Range', priceRanges, filters.priceRange, 'priceRange')}
-        {renderFilterGroup('Rating', ratings, filters.rating, 'rating')}
-        {renderFilterGroup('Delivery Time', deliveryTimes, filters.deliveryTime, 'deliveryTime')}
+        {renderFilterGroup('Danh mục', categories, filters.category, 'category')}
+        {renderFilterGroup('Khoảng giá (VND)', priceRanges, filters.priceRange, 'priceRange')}
+        <Text style={styles.note}>
+          Lưu ý: Để tìm kiếm theo tiền tố tên kết hợp giá chính xác theo từng quán, hãy mở thực đơn của từng quán.
+        </Text>
       </ScrollView>
 
-      {/* 4. Sticky Bottom CTA Sheet */}
-      <View style={[styles.bottomSheet, { paddingBottom: Math.max(insets.bottom, Theme.spacing.l) }]}>
-        <TouchableOpacity
-          style={styles.applyBtn}
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.85}
-        >
-          <Text style={styles.applyBtnText}>Apply Filters</Text>
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, Theme.spacing.l) }]}>
+        <TouchableOpacity style={styles.resetBtn} onPress={resetFilters} activeOpacity={0.8}>
+          <Text style={styles.resetText}>Đặt lại</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.applyBtn} onPress={() => navigation.goBack()} activeOpacity={0.85}>
+          <Text style={styles.applyText}>Áp dụng</Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Theme.colors.background.light,
-  },
-  scrollContent: {
-    paddingHorizontal: Theme.spacing.l,
-  },
-
-  // Header Row (Close + Reset — no shadow, top of hierarchy)
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: Theme.spacing.l,
-  },
-  closeBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: Theme.colors.surface.light,
-    justifyContent: 'center',
-    alignItems: 'center',
-    ...Theme.shadows.light,
-  },
-  resetText: {
-    ...Theme.typography.button,
-    color: Theme.colors.primary,
-    fontWeight: '700',
-  },
-
-  // Hero Header (no shadow)
-  heroHeader: {
-    marginBottom: Theme.spacing.xxl,
-  },
-  heroTitle: {
-    ...Theme.typography.h1,
-    color: Theme.colors.text.primaryLight,
-    fontWeight: '800',
-    marginBottom: 4,
-  },
-  heroSubtitle: {
-    ...Theme.typography.body1,
-    color: Theme.colors.text.secondary,
-  },
-
-  // Filter Section Cards (medium shadow — elevation anchor)
+  container: { flex: 1, backgroundColor: Theme.colors.background.light },
+  scrollContent: { padding: Theme.spacing.l, gap: Theme.spacing.l },
   filterCard: {
-    backgroundColor: Theme.colors.surface.light,
-    borderRadius: Theme.radius.xl,
-    padding: Theme.spacing.xl,
-    marginBottom: Theme.spacing.xxl,
-    ...Theme.shadows.medium,
+    backgroundColor: Theme.colors.surface.light, borderRadius: Theme.radius.large,
+    padding: Theme.spacing.l, ...Theme.shadows.light,
   },
-  sectionTitle: {
-    ...Theme.typography.h2,
-    color: Theme.colors.text.primaryLight,
-    fontWeight: '700',
-    marginBottom: Theme.spacing.l,
-  },
-
-  // Chips
-  chipGroup: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Theme.spacing.m,
-  },
+  sectionTitle: { ...Theme.typography.h3, color: Theme.colors.text.primaryLight, fontWeight: '700', marginBottom: Theme.spacing.m },
+  chipGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: Theme.spacing.s },
   chip: {
-    minHeight: 48,
-    paddingHorizontal: Theme.spacing.xl,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: Theme.radius.pill,
-    backgroundColor: Theme.colors.background.light,
-    ...Theme.shadows.light,
+    backgroundColor: Theme.colors.background.light, paddingHorizontal: 14, paddingVertical: 10,
+    borderRadius: Theme.radius.pill, borderWidth: 1, borderColor: Theme.colors.border,
   },
-  chipActive: {
-    backgroundColor: Theme.colors.primary,
-    ...Theme.shadows.light, // Chips stay lighter than cards
-  },
-  filterLabel: {
-    ...Theme.typography.body1,
-    color: Theme.colors.text.primaryLight,
-  },
-  chipText: {
-    ...Theme.typography.body2,
-    color: Theme.colors.text.primaryLight,
-    fontWeight: '600',
-  },
-  chipTextActive: {
-    color: Theme.colors.surface.light,
-    fontWeight: '800',
-  },
-
-  // Sticky Bottom Sheet (large shadow — heaviest in hierarchy, fake blur)
-  bottomSheet: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: Theme.colors.surface.light,
-    paddingHorizontal: Theme.spacing.xl,
-    paddingTop: Theme.spacing.xxl, // Extra breathing room reinforces floating illusion
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    borderTopWidth: 0, // No border — pure shadow separation
-    ...Theme.shadows.large,
-  },
-  applyBtn: {
-    height: 56,
-    borderRadius: Theme.radius.pill,
-    backgroundColor: Theme.colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
+  chipActive: { backgroundColor: '#FFF0ED', borderColor: Theme.colors.primary },
+  chipText: { ...Theme.typography.body2, color: Theme.colors.text.primaryLight, fontWeight: '600' },
+  chipTextActive: { color: Theme.colors.primary, fontWeight: '800' },
+  note: { ...Theme.typography.caption, color: Theme.colors.text.secondary, lineHeight: 18 },
+  bottomBar: {
+    position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: Theme.colors.surface.light,
+    flexDirection: 'row', gap: Theme.spacing.m, paddingHorizontal: Theme.spacing.l, paddingTop: Theme.spacing.m,
     ...Theme.shadows.medium,
   },
-  applyBtnText: {
-    ...Theme.typography.button,
-    color: Theme.colors.surface.light,
-    fontWeight: '700',
-
+  resetBtn: {
+    flex: 1, height: 52, borderRadius: Theme.radius.pill, borderWidth: 1, borderColor: Theme.colors.border,
+    justifyContent: 'center', alignItems: 'center',
   },
+  resetText: { color: Theme.colors.text.primaryLight, fontWeight: '700', fontSize: 15 },
+  applyBtn: {
+    flex: 2, height: 52, borderRadius: Theme.radius.pill, backgroundColor: Theme.colors.primary,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  applyText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
 });

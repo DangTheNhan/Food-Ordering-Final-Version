@@ -1,0 +1,110 @@
+{
+  "phase": "P3",
+  "executedAt": "2026-12-07T05:14:53.479Z",
+  "environment": "firebase-emulator-isolated",
+  "projectId": "demo-foodordernext",
+  "sourceSha256": "6fa7afd16bf7c7da7d43cc29441756ded485d715e7472b320ad52bc2077e3c93",
+  "dryRun": {
+    "writes": 0,
+    "sourceCounts": {
+      "Users": 3,
+      "Categories": 5,
+      "Restaurants": 7,
+      "Foods": 26,
+      "Orders": 1,
+      "OrderDetails": 1
+    },
+    "excludedCounts": {
+      "UsersPiiExcluded": 3,
+      "CategoryAllSentinelExcluded": 1
+    },
+    "targetCounts": {
+      "merchantOwnerUsers": 1,
+      "categories": 4,
+      "shops": 7,
+      "menuItems": 26,
+      "orders": 1,
+      "orderEvents": 1,
+      "totalDocuments": 40,
+      "storageAssets": 33
+    },
+    "mediaVerifiedCount": 33,
+    "rejectedRecords": []
+  },
+  "firstApply": {
+    "createdDocs": 40,
+    "skippedDocs": 0,
+    "uploadedAssets": 33,
+    "skippedAssets": 0,
+    "manifestHash": "f1971f1782d1c1e76ff6dc5375f5ccc298325e1a3cb8d7f309bdf706e2dc56e9",
+    "reconciliationOk": true,
+    "actualCounts": {
+      "categories": 4,
+      "shops": 7,
+      "menuItems": 26,
+      "orders": 1,
+      "orderEvents": 1,
+      "users": 1
+    },
+    "verifiedAssetCount": 33
+  },
+  "idempotentRerun": {
+    "createdDocs": 0,
+    "skippedDocs": 40,
+    "uploadedAssets": 0,
+    "skippedAssets": 33,
+    "reconciliationOk": true
+  },
+  "expressImageChecks": [
+    {
+      "kind": "menu",
+      "id": "1",
+      "status": 200,
+      "bytes": 74152,
+      "sha256": "ec2693932b3a2cdd2a912c143faf816bda9c42ff63ee85fc6b56fb474dbf95a4"
+    },
+    {
+      "kind": "menu",
+      "id": "12",
+      "status": 200,
+      "bytes": 89168,
+      "sha256": "c260c24186e604ef5f4fe5888011c313823b9815889b658ecfb75ae090868281"
+    },
+    {
+      "kind": "menu",
+      "id": "27",
+      "status": 200,
+      "bytes": 95832,
+      "sha256": "5934700c60416d26a6ba6402abb3c243d76cbb662dd18437f7eb1fd338debe01"
+    },
+    {
+      "kind": "shop_cover",
+      "id": "r1",
+      "status": 200,
+      "bytes": 133309,
+      "sha256": "b13cd264beda228aec0b8e793b36570c23fb309615a4fd23ed640c996c998e6b"
+    },
+    {
+      "kind": "shop_cover",
+      "id": "r4",
+      "status": 200,
+      "bytes": 113082,
+      "sha256": "e23645873fcefaaba9a203ac8d79c4159a3a33801a6ed41c8c6959e3f8c09da3"
+    }
+  ],
+  "rulesAndClientQueries": {
+    "categoriesCount": 4,
+    "shopsCount": 7,
+    "r1MenuCount": 4,
+    "r2MenuCount": 5,
+    "otherCustomerOrderDenied": true,
+    "unauthOrderDenied": true,
+    "adminLegacyOrderVerified": true
+  },
+  "discrepancies": [
+    {
+      "orderId": "ORD-20E359AC",
+      "note": "SQL Orders.total_price=14.38 exceeds OrderDetails sum=11.99 by 2.39 USD; mapped remainder (60000 VND) to legacy deliveryFeeVnd."
+    }
+  ]
+}

@@ -33,6 +33,10 @@ export function operationsRoutes({ catalog, adminUsers }, { auth, active, succes
   }
 
   read('/shops', operators, req => catalog.shops(actor(req), cursor(req)));
+  router.get('/shops/:shopId/image', async (req, res) => {
+    const image = await catalog.publicShopImage(shopId(req));
+    res.set('Cache-Control', 'public, no-cache').type(image.contentType).send(image.bytes);
+  });
   read('/shops/:shopId', operators, req => catalog.shop(actor(req), shopId(req)));
   write('patch', '/shops/:shopId', patchShopInputSchema, operators,
     (req, key, input) => catalog.patchShop(req.identity.uid, shopId(req), key, input));

@@ -10,6 +10,15 @@ export function shopPageQuery(sdk, db, cursor, size = PAGE_SIZE) {
     ...(cursor ? [sdk.startAfter(cursor)] : []), sdk.limit(size));
 }
 
+export function discoveryFoodsQuery(sdk, db, shopId, size = 10) {
+  return sdk.query(
+    sdk.collection(db, 'menuItems'),
+    sdk.where('shopId', '==', shopId),
+    sdk.where('active', '==', true),
+    sdk.limit(size),
+  );
+}
+
 export function menuPageQuery(sdk, db, shopId, filter, cursor, size = PAGE_SIZE) {
   const constraints = [sdk.where('shopId', '==', shopId), sdk.where('active', '==', true)];
   if (filter.categoryId) constraints.push(sdk.where('categoryId', '==', filter.categoryId));

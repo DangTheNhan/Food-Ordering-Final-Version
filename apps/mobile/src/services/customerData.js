@@ -3,7 +3,7 @@ import { getFirebaseRuntime } from '../firebase/runtime';
 import { withPerformanceTrace } from '../firebase/performanceTrace';
 import { getApi } from '../api/axiosClient';
 import { newIntentKey } from '../api/clientCore';
-import { PAGE_SIZE, menuPageQuery, shopPageQuery } from './customerQueries';
+import { PAGE_SIZE, discoveryFoodsQuery, menuPageQuery, shopPageQuery } from './customerQueries';
 
 const record = snap => snap.exists() ? { ...snap.data(), id: snap.id } : null;
 const db = () => getFirebaseRuntime().db;
@@ -50,6 +50,28 @@ export const customerData = {
     const runtime = getFirebaseRuntime();
     return withPerformanceTrace(runtime, 'catalog_menu_page',
       () => page(menuPageQuery(sdk, runtime.db, shopId, filter, cursor)));
+  },
+  async discoveryFoods(size = 50, shopsInput = null) {
+    // Firestore rules require shopId == <activeShopId> on menuItems list queries.
+    const activeShops = Array.isArray(shopsInput)
+      ? shopsInput
+      : (await customerData.shops(null)).rows;
+    if (!activeShops.length) return [];
+    const perShopLimit = Math.max(4, Math.min(20, Math.ceil(size / activeShops.length) + 2));
+    const pages = await Promise.all(
+      activeShops.slice(0, 15).map(shop =>
+        sdk.getDocsFromServer(discoveryFoodsQuery(sdk, db(), shop.id, perShopLimit))
+          .then(({ docs }) => docs.map(record))
+          .catch(error => (notVisible(error) ? [] : Promise.reject(error))),
+      ),
+    );
+    return pages.flat().slice(0, size);
+  },
+  async shopReviews(shopId, size = 20) {
+    const q = sdk.query(sdk.collection(db(), 'reviews'),
+      sdk.where('shopId', '==', shopId), sdk.where('verifiedCompletedOrder', '==', true),
+      sdk.orderBy('createdAt', 'desc'), sdk.limit(size));
+    return (await sdk.getDocsFromServer(q)).docs.map(record);
   },
   async categories() {
     const q = sdk.query(sdk.collection(db(), 'categories'), sdk.where('active', '==', true),
@@ -104,20 +126,31 @@ export const customerData = {
   },
 };
 
-export function imageUrl(path) {
+export function imageUrl(path, fallbackUrl = null) {
   const published = /^shops\/[\w-]+\/menuPublished\/([\w-]+)\/([\w.-]+)$/.exec(path ?? '');
   if (published) {
     const { config } = getFirebaseRuntime();
     return `${config.apiBaseUrl}/menu-items/${published[1]}/image?v=${published[2]}`;
   }
-  if (!/^shops\/[\w-]+\/menu\/[\w.-]+$/.test(path ?? '')) return null;
-  const { app, config } = getFirebaseRuntime();
-  const bucket = app.options.storageBucket;
-  if (!bucket) return null;
-  const origin = config.environment === 'emulator'
-    ? `http://${config.emulatorHost}:9199`
-    : 'https://firebasestorage.googleapis.com';
-  return `${origin}/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(path)}?alt=media`;
+  const shopCover = /^shops\/([\w-]+)\/cover\/([\w.-]+)$/.exec(path ?? '');
+  if (shopCover) {
+    const { config } = getFirebaseRuntime();
+    return `${config.apiBaseUrl}/shops/${shopCover[1]}/image?v=${shopCover[2]}`;
+  }
+  if (/^shops\/[\w-]+\/menu\/[\w.-]+$/.test(path ?? '')) {
+    const { app, config } = getFirebaseRuntime();
+    const bucket = app.options.storageBucket;
+    if (bucket) {
+      const origin = config.environment === 'emulator'
+        ? `http://${config.emulatorHost}:9199`
+        : 'https://firebasestorage.googleapis.com';
+      return `${origin}/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(path)}?alt=media`;
+    }
+  }
+  if (typeof fallbackUrl === 'string' && /^https:\/\/[^\s]+$/.test(fallbackUrl)) {
+    return fallbackUrl;
+  }
+  return null;
 }
 
 export function linePreview(food, line) {

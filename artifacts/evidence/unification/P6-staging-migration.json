@@ -1,0 +1,257 @@
+{
+  "mode": "APPLY",
+  "runAtUtc": "2026-12-07T06:48:44.851Z",
+  "projectId": "foodordernext-staging",
+  "batchId": "legacy-sql-v1",
+  "storageMode": "SPARK_VERIFIED_HTTPS_FALLBACK",
+  "bucketName": null,
+  "sourceSha256": "6fa7afd16bf7c7da7d43cc29441756ded485d715e7472b320ad52bc2077e3c93",
+  "createdDocs": 41,
+  "skippedDocs": 0,
+  "totalVerifiedDocs": 41,
+  "uploadedAssets": 0,
+  "skippedAssets": 0,
+  "mediaVerifiedCount": 33,
+  "mediaChecksums": [
+    {
+      "recordPath": "shops/r1",
+      "contentType": "image/jpeg",
+      "bytes": 133309,
+      "sha256": "b13cd264beda228aec0b8e793b36570c23fb309615a4fd23ed640c996c998e6b"
+    },
+    {
+      "recordPath": "shops/r2",
+      "contentType": "image/jpeg",
+      "bytes": 151326,
+      "sha256": "5887df47d0078f787648728e73cc29e647d1f1f58a53812691de83da65f29e5b"
+    },
+    {
+      "recordPath": "shops/r3",
+      "contentType": "image/jpeg",
+      "bytes": 164050,
+      "sha256": "981d77588a81287c50e6a8437873df0b880f653cd4246b036e2a1e49def15e5d"
+    },
+    {
+      "recordPath": "shops/r4",
+      "contentType": "image/jpeg",
+      "bytes": 113082,
+      "sha256": "e23645873fcefaaba9a203ac8d79c4159a3a33801a6ed41c8c6959e3f8c09da3"
+    },
+    {
+      "recordPath": "shops/r5",
+      "contentType": "image/jpeg",
+      "bytes": 121329,
+      "sha256": "9aa500d07e3d77f192cd5d5bcb52b84eb8ab0c63a680f1a5de7e1904080f8aee"
+    },
+    {
+      "recordPath": "shops/r6",
+      "contentType": "image/jpeg",
+      "bytes": 68951,
+      "sha256": "b636c70134a8c877ae1ee4d82d6d4f3614567c24a53a57a543f116f5307ef888"
+    },
+    {
+      "recordPath": "shops/r7",
+      "contentType": "image/jpeg",
+      "bytes": 253270,
+      "sha256": "d151bd96cfa127c8c32d26d7fd05de5f7ba0676df3ce998f1d1c1f05f2f90cfc"
+    },
+    {
+      "recordPath": "menuItems/1",
+      "contentType": "image/jpeg",
+      "bytes": 74152,
+      "sha256": "ec2693932b3a2cdd2a912c143faf816bda9c42ff63ee85fc6b56fb474dbf95a4"
+    },
+    {
+      "recordPath": "menuItems/10",
+      "contentType": "image/jpeg",
+      "bytes": 73877,
+      "sha256": "6f43555282c2b1f592344051fc4c5361177b5c5ad0c809c70b5e279ad681c168"
+    },
+    {
+      "recordPath": "menuItems/11",
+      "contentType": "image/jpeg",
+      "bytes": 61878,
+      "sha256": "514d489823bcdf6d203308d695776768fce5c7a4c9a05bae12d72be7ff3f1f59"
+    },
+    {
+      "recordPath": "menuItems/12",
+      "contentType": "image/jpeg",
+      "bytes": 89168,
+      "sha256": "c260c24186e604ef5f4fe5888011c313823b9815889b658ecfb75ae090868281"
+    },
+    {
+      "recordPath": "menuItems/13",
+      "contentType": "image/jpeg",
+      "bytes": 221644,
+      "sha256": "9f946876f69457f530e56c432a4d2f2f3da80555abe9131419bef424304def76"
+    },
+    {
+      "recordPath": "menuItems/14",
+      "contentType": "image/jpeg",
+      "bytes": 172289,
+      "sha256": "11b049c3cac2460e0372d835b2cb0a89cf06bfecdb00922236170af2d674d262"
+    },
+    {
+      "recordPath": "menuItems/15",
+      "contentType": "image/jpeg",
+      "bytes": 137500,
+      "sha256": "d185e5b8a42ae63558632692390427eb103daae5975d57f6b606651f2c47e4aa"
+    },
+    {
+      "recordPath": "menuItems/16",
+      "contentType": "image/jpeg",
+      "bytes": 221644,
+      "sha256": "9f946876f69457f530e56c432a4d2f2f3da80555abe9131419bef424304def76"
+    },
+    {
+      "recordPath": "menuItems/17",
+      "contentType": "image/jpeg",
+      "bytes": 110736,
+      "sha256": "28dae624bee9c15bd7a4bf6c0e8aee454603122070223f137bfff531a21f6e03"
+    },
+    {
+      "recordPath": "menuItems/18",
+      "contentType": "image/jpeg",
+      "bytes": 107696,
+      "sha256": "fca362af98b1b3ba2c2009880a2848d0cfb534308e63a7a6b34dfe4d762f8076"
+    },
+    {
+      "recordPath": "menuItems/19",
+      "contentType": "image/jpeg",
+      "bytes": 98921,
+      "sha256": "9b8c3730d39fa4abe84820b61adc6815617a813ef85319fa1e5887acf566b1ea"
+    },
+    {
+      "recordPath": "menuItems/2",
+      "contentType": "image/jpeg",
+      "bytes": 130943,
+      "sha256": "647f7662145b4e98ff9f0ef74e3077559bddd0855b6f2aa531768502356ea5bd"
+    },
+    {
+      "recordPath": "menuItems/20",
+      "contentType": "image/jpeg",
+      "bytes": 107696,
+      "sha256": "fca362af98b1b3ba2c2009880a2848d0cfb534308e63a7a6b34dfe4d762f8076"
+    },
+    {
+      "recordPath": "menuItems/21",
+      "contentType": "image/jpeg",
+      "bytes": 186600,
+      "sha256": "c953d25e42c977b3c2a75177c5e0a31ea55c93dcdeefead40bdf737b6f6c9067"
+    },
+    {
+      "recordPath": "menuItems/22",
+      "contentType": "image/jpeg",
+      "bytes": 113762,
+      "sha256": "5b5309db9cdec53300109ee819cbf0f890039fa4495bf12834feeb5c00f7aa59"
+    },
+    {
+      "recordPath": "menuItems/23",
+      "contentType": "image/jpeg",
+      "bytes": 80453,
+      "sha256": "c1f9b9f129925d79508941c202a5ea6de48a18278aec16e8812e0e062b54e7e2"
+    },
+    {
+      "recordPath": "menuItems/24",
+      "contentType": "image/jpeg",
+      "bytes": 152374,
+      "sha256": "7ce085a7e8218f82da1c5af0000de4a30d27762916ad50660c8e4410a04fc3f1"
+    },
+    {
+      "recordPath": "menuItems/25",
+      "contentType": "image/jpeg",
+      "bytes": 253270,
+      "sha256": "d151bd96cfa127c8c32d26d7fd05de5f7ba0676df3ce998f1d1c1f05f2f90cfc"
+    },
+    {
+      "recordPath": "menuItems/26",
+      "contentType": "image/jpeg",
+      "bytes": 127904,
+      "sha256": "09d3348a34bf16acf62997c279320cec17c248bef991f2a03cc93231ff20c64e"
+    },
+    {
+      "recordPath": "menuItems/27",
+      "contentType": "image/jpeg",
+      "bytes": 95832,
+      "sha256": "5934700c60416d26a6ba6402abb3c243d76cbb662dd18437f7eb1fd338debe01"
+    },
+    {
+      "recordPath": "menuItems/3",
+      "contentType": "image/jpeg",
+      "bytes": 98921,
+      "sha256": "9b8c3730d39fa4abe84820b61adc6815617a813ef85319fa1e5887acf566b1ea"
+    },
+    {
+      "recordPath": "menuItems/4",
+      "contentType": "image/jpeg",
+      "bytes": 59710,
+      "sha256": "c3a47b7271270f62425b44a06f9e5255cab03538cb78d86221ac217eb4930154"
+    },
+    {
+      "recordPath": "menuItems/5",
+      "contentType": "image/jpeg",
+      "bytes": 113082,
+      "sha256": "e23645873fcefaaba9a203ac8d79c4159a3a33801a6ed41c8c6959e3f8c09da3"
+    },
+    {
+      "recordPath": "menuItems/6",
+      "contentType": "image/jpeg",
+      "bytes": 208774,
+      "sha256": "c7e3b7e6a86ddf6382bc91df194ac084f5a369b732e5cc257953594b2bdc00d5"
+    },
+    {
+      "recordPath": "menuItems/8",
+      "contentType": "image/jpeg",
+      "bytes": 89168,
+      "sha256": "c260c24186e604ef5f4fe5888011c313823b9815889b658ecfb75ae090868281"
+    },
+    {
+      "recordPath": "menuItems/9",
+      "contentType": "image/jpeg",
+      "bytes": 127338,
+      "sha256": "91640f99cee4a99e9f41db301252317f596eecc18361327c93b860f4ca8ac6c2"
+    }
+  ],
+  "discrepancies": [
+    {
+      "orderId": "ORD-20E359AC",
+      "note": "SQL Orders.total_price=14.38 exceeds OrderDetails sum=11.99 by 2.39 USD; mapped remainder (60000 VND) to legacy deliveryFeeVnd."
+    }
+  ],
+  "reconciliationOk": true,
+  "clientVerification": {
+    "totalActiveCategories": 6,
+    "migratedCategoriesPresent": true,
+    "totalActiveShops": 8,
+    "migratedShopsPresent": true,
+    "r1MenuCount": 4,
+    "r1MenuSample": [
+      {
+        "id": "1",
+        "name": "Classic Cheeseburger",
+        "priceVnd": 150000,
+        "hasLegacyImageUrl": true
+      },
+      {
+        "id": "3",
+        "name": "Iced Caramel Macchiato",
+        "priceVnd": 113000,
+        "hasLegacyImageUrl": true
+      },
+      {
+        "id": "5",
+        "name": "Spicy Chicken Sandwich",
+        "priceVnd": 200000,
+        "hasLegacyImageUrl": true
+      },
+      {
+        "id": "9",
+        "name": "Veggie Burger",
+        "priceVnd": 225000,
+        "hasLegacyImageUrl": true
+      }
+    ],
+    "r2MenuCount": 5,
+    "unauthLegacyOrderDenied": true
+  }
+}
