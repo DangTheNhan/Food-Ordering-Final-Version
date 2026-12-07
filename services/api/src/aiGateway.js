@@ -3,14 +3,25 @@ import { modelJsonSchema } from '@foodordernext/contracts';
 
 export function aiConfig(env = process.env) {
   const provider = env.AI_PROVIDER || 'disabled';
-  if (provider !== 'disabled' && provider !== 'ollama') throw new Error('AI_PROVIDER must be disabled or ollama.');
+  if (provider !== 'disabled' && provider !== 'ollama' && provider !== 'gemini') {
+    throw new Error('AI_PROVIDER must be disabled, ollama, or gemini.');
+  }
+  const timeoutMs = Number(env.AI_TIMEOUT_MS || 16_000);
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 500 || timeoutMs > 20_000) throw new Error('Invalid AI timeout.');
+  if (provider === 'gemini') {
+    const model = (env.AI_MODEL || 'gemini-3.5-flash-lite').trim();
+    if (!/^[a-z0-9][a-z0-9.-]{1,80}$/i.test(model) || model.includes('..')) {
+      throw new Error('AI_MODEL must name a valid Gemini model ID.');
+    }
+    const apiKey = (env.GEMINI_API_KEY || '').trim();
+    if (!apiKey) throw new Error('GEMINI_API_KEY is required when AI_PROVIDER=gemini.');
+    return { provider, model, apiKey, timeoutMs, identity: ['gemini', model].join(':') };
+  }
   const model = env.AI_MODEL || '';
   if (provider === 'ollama' && (!/^[\w./:-]{1,100}$/.test(model) || /cloud|\.\.|\//i.test(model))) {
     throw new Error('AI_MODEL must name a local Ollama tag.');
   }
   const host = assertLoopbackHost(env.AI_OLLAMA_HOST || '127.0.0.1:11434', 'AI_OLLAMA_HOST');
-  const timeoutMs = Number(env.AI_TIMEOUT_MS || 16_000);
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 500 || timeoutMs > 20_000) throw new Error('Invalid AI timeout.');
   const cpuOnly = env.AI_CPU_ONLY === 'true';
   return { provider, model, host, timeoutMs, cpuOnly, identity: [provider, model, cpuOnly ? 'cpu' : 'auto'].join(':') };
 }
@@ -19,7 +30,7 @@ class ProviderFailure extends Error {
   constructor(code, retry = false) { super(code); this.code = code; this.retry = retry; }
 }
 
-async function readResponse(response) {
+async function readBoundedText(response) {
   const reader = response.body?.getReader();
   if (!reader) throw new ProviderFailure('AI_OUTPUT_INVALID');
   const decoder = new TextDecoder();
@@ -33,14 +44,41 @@ async function readResponse(response) {
       text += decoder.decode(value, { stream: true });
     }
   } finally { await reader.cancel().catch(() => {}); }
+  return text + decoder.decode();
+}
+
+async function readResponse(response) {
+  const raw = await readBoundedText(response);
   try {
-    const payload = JSON.parse(text + decoder.decode());
+    const payload = JSON.parse(raw);
     if (payload.done !== true || payload.message?.role !== 'assistant' || payload.done_reason === 'length') {
       throw new Error('Incomplete structured output');
     }
     return { value: JSON.parse(payload.message.content),
       inputTokens: Number.isSafeInteger(payload.prompt_eval_count) ? payload.prompt_eval_count : null,
       outputTokens: Number.isSafeInteger(payload.eval_count) ? payload.eval_count : null };
+  } catch { throw new ProviderFailure('AI_OUTPUT_INVALID'); }
+}
+
+async function readGeminiResponse(response) {
+  const raw = await readBoundedText(response);
+  try {
+    const payload = JSON.parse(raw);
+    const candidate = payload.candidates?.[0];
+    if (!candidate || (candidate.finishReason && candidate.finishReason !== 'STOP')) {
+      throw new Error('Incomplete Gemini structured output');
+    }
+    const text = (candidate.content?.parts ?? [])
+      .filter(part => typeof part?.text === 'string' && !part.thought)
+      .map(part => part.text)
+      .join('');
+    if (!text) throw new Error('Empty Gemini output');
+    const usage = payload.usageMetadata;
+    return {
+      value: JSON.parse(text),
+      inputTokens: Number.isSafeInteger(usage?.promptTokenCount) ? usage.promptTokenCount : null,
+      outputTokens: Number.isSafeInteger(usage?.candidatesTokenCount) ? usage.candidatesTokenCount : null,
+    };
   } catch { throw new ProviderFailure('AI_OUTPUT_INVALID'); }
 }
 
@@ -55,10 +93,11 @@ export class OllamaGateway {
 
   async generate({ kind, instructions, data, schema, takeAttempt, traceId }) {
     if (this.config.provider === 'disabled') return { failure: 'AI_DISABLED' };
-    if (this.active) return { failure: 'AI_BUSY' };
+    const singleSlot = this.config.provider === 'ollama';
+    if (singleSlot && this.active) return { failure: 'AI_BUSY' };
     const content = JSON.stringify(data);
     if (Buffer.byteLength(content) > 24_000) return { failure: 'AI_INPUT_LIMIT' };
-    this.active = true;
+    if (singleSlot) this.active = true;
     try {
       for (let attempt = 1; attempt <= 2; attempt++) {
         if (!await takeAttempt()) return { failure: 'AI_BUDGET_REACHED' };
@@ -78,11 +117,12 @@ export class OllamaGateway {
           if (!problem.retry || attempt === 2) return { failure: problem.code };
         }
       }
-    } finally { this.active = false; }
+    } finally { if (singleSlot) this.active = false; }
     return { failure: 'AI_UNAVAILABLE' };
   }
 
   async request(instructions, content, schema) {
+    if (this.config.provider === 'gemini') return this.requestGemini(instructions, content, schema);
     const deadline = AbortSignal.timeout(this.config.timeoutMs);
     try {
       const response = await this.fetch(`http://${this.config.host}/api/chat`, {
@@ -99,6 +139,40 @@ export class OllamaGateway {
         throw new ProviderFailure('AI_UNAVAILABLE', [502, 503, 504].includes(response.status));
       }
       return await readResponse(response);
+    } catch (error) {
+      if (deadline.aborted) throw new ProviderFailure('AI_TIMEOUT');
+      throw error;
+    }
+  }
+
+  async requestGemini(instructions, content, schema) {
+    const deadline = AbortSignal.timeout(this.config.timeoutMs);
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.config.model)}:generateContent`;
+    try {
+      const response = await this.fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': this.config.apiKey,
+        },
+        signal: deadline,
+        redirect: 'error',
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instructions }] },
+          contents: [{ role: 'user', parts: [{ text: content }] }],
+          generationConfig: {
+            temperature: 0,
+            maxOutputTokens: 420,
+            responseMimeType: 'application/json',
+            responseJsonSchema: modelJsonSchema(schema),
+          },
+        }),
+      });
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => {});
+        throw new ProviderFailure('AI_UNAVAILABLE', [429, 500, 502, 503, 504].includes(response.status));
+      }
+      return await readGeminiResponse(response);
     } catch (error) {
       if (deadline.aborted) throw new ProviderFailure('AI_TIMEOUT');
       throw error;

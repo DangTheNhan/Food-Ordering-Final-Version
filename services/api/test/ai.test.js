@@ -121,3 +121,35 @@ test('provider stops on timeout and invalid output, cannot use remote or cloud m
   const malformed = provider(async () => Response.json({ done: true, message: { role: 'assistant', content: 'bad JSON' } }));
   assert.equal((await call(malformed)).failure, 'AI_OUTPUT_INVALID');
 });
+
+test('gemini provider validates config, sends x-goog-api-key header, retries 503, and parses structured JSON', async () => {
+  assert.throws(() => aiConfig({ AI_PROVIDER: 'gemini' }));
+  assert.throws(() => aiConfig({ AI_PROVIDER: 'gemini', AI_MODEL: '../bad', GEMINI_API_KEY: 'synthetic-key' }));
+  const config = aiConfig({ AI_PROVIDER: 'gemini', AI_MODEL: 'gemini-3.5-flash-lite', GEMINI_API_KEY: 'synthetic-key', AI_TIMEOUT_MS: '1000' });
+  assert.equal(config.identity, 'gemini:gemini-3.5-flash-lite');
+  assert.equal(config.identity.includes('synthetic-key'), false);
+
+  let attempts = 0;
+  const gateway = new OllamaGateway(config, {
+    logger: { info() {} },
+    fetchImpl: async (url, req) => {
+      assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
+      assert.equal(req.headers['x-goog-api-key'], 'synthetic-key');
+      assert.equal(req.redirect, 'error');
+      const body = JSON.parse(req.body);
+      assert.equal(body.generationConfig.responseMimeType, 'application/json');
+      assert.equal(body.generationConfig.responseJsonSchema.additionalProperties, false);
+      if (++attempts === 1) return new Response('retry', { status: 503 });
+      return Response.json({
+        candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(output({})) }] } }],
+        usageMetadata: { promptTokenCount: 40, candidatesTokenCount: 15 },
+      });
+    },
+  });
+
+  const result = await call(gateway);
+  assert.deepEqual(result.value, output({}));
+  assert.equal(result.usage.attempts, 2);
+  assert.equal(result.usage.inputTokens, 40);
+  assert.equal(result.usage.outputTokens, 15);
+});
