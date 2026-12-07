@@ -1,7 +1,7 @@
 {
   "artifact": "artifacts/releases/FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk",
   "bytes": 51228744,
-  "sha256": "f7fc96b70f9aaf6200b0a5ae2fa46bbacaa9d17465e6a3d830fc4c3d38ce76e5",
+  "sha256": "0bd5742bd7e1d2b0068df80c7b8c29b7d05142e2d822f094ea034c8fc5aaa466",
   "variant": "release",
   "package": "com.foodordernext.app",
   "versionName": "1.0",
@@ -14,7 +14,8 @@
   "gitBaseCommit": "3c0f2b183a9c70a47329e125a1a8cfcf4e36325e",
   "includesWorkingTreeUnification": "P0-P7 unified old UI + FoodOrderNext features + D54/D55/D56 + Spark HTTPS image fallback",
   "firebaseProject": "foodordernext-staging",
-  "apiBaseUrl": "https://foodordernext-api-staging.onrender.com/api/v1",
+  "apiBaseUrl": "https://foodordernext-staging-api.onrender.com/api/v1",
+  "aiStagingProvider": "gemini (gemini-3.5-flash-lite, Render Oregon US West, live verified generatedBy=MODEL)",
   "googleSignInOAuthBundled": true,
   "oauthClientCountInReleaseConfig": 3,
   "signedAndVerified": true,
@@ -22,7 +23,7 @@
   "signingCertificateSha256": "4e5a11b46417abda0d544956ec3f313e28796f6a082c8559a01ac27caea6f128",
   "signingCertificateSha1": "2173b579e01aa8aca8d2fa95b6c3d938ecea4c37",
   "keystoreStorageNote": "Release keystore stored locally outside Git under work/signing/foodordernext-staging-unified.keystore (gitignored).",
-  "builtAtUtc": "2026-12-07T08:58:50Z",
+  "builtAtUtc": "2026-12-07T10:58:40Z",
   "liveStagingSmokeEvidence": "artifacts/evidence/unification/P7-staging-android-smoke.json",
   "liveGpsVerificationScreenshots": [
     "artifacts/evidence/unification/p7-screenshots/p7-11a-driver-gps-shared.png",

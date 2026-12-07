@@ -27,7 +27,12 @@ export function aiConfig(env = process.env) {
 }
 
 class ProviderFailure extends Error {
-  constructor(code, retry = false) { super(code); this.code = code; this.retry = retry; }
+  constructor(code, retry = false, detail = null) {
+    super(code);
+    this.code = code;
+    this.retry = retry;
+    this.detail = detail;
+  }
 }
 
 async function readBoundedText(response) {
@@ -111,8 +116,11 @@ export class OllamaGateway {
             outcome: 'OK', latencyMs, inputTokens: metrics.inputTokens, outputTokens: metrics.outputTokens });
           return { value: parsed.data, usage: { ...metrics, latencyMs, attempts: attempt } };
         } catch (error) {
-          const problem = error instanceof ProviderFailure ? error : new ProviderFailure('AI_UNAVAILABLE', true);
+          const problem = error instanceof ProviderFailure
+            ? error
+            : new ProviderFailure('AI_UNAVAILABLE', true, String(error?.cause?.code || error?.code || error?.name || 'fetch_error').slice(0, 80));
           this.logger.info?.({ event: 'ai_model_call', traceId, kind, attempt, outcome: problem.code,
+            ...(problem.detail ? { detail: problem.detail } : {}),
             latencyMs: Math.round(performance.now() - start) });
           if (!problem.retry || attempt === 2) return { failure: problem.code };
         }
@@ -169,8 +177,16 @@ export class OllamaGateway {
         }),
       });
       if (!response.ok) {
-        await response.body?.cancel().catch(() => {});
-        throw new ProviderFailure('AI_UNAVAILABLE', [429, 500, 502, 503, 504].includes(response.status));
+        let detail = `http_${response.status}`;
+        try {
+          const errRaw = (await readBoundedText(response)).slice(0, 1024);
+          const errJson = JSON.parse(errRaw);
+          const msg = String(errJson?.error?.message || errJson?.error?.status || '').replace(/AQ\.[A-Za-z0-9._-]+|AIza[A-Za-z0-9._-]+/g, '[redacted]').slice(0, 160);
+          if (msg) detail = `http_${response.status}:${errJson?.error?.status || ''}:${msg}`;
+        } catch {
+          await response.body?.cancel().catch(() => {});
+        }
+        throw new ProviderFailure('AI_UNAVAILABLE', [429, 500, 502, 503, 504].includes(response.status), detail);
       }
       return await readGeminiResponse(response);
     } catch (error) {

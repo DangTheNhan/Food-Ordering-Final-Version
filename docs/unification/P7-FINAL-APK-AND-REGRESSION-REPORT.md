@@ -10,11 +10,11 @@ Biên nhận JSON: [P7-staging-apk-receipt.json](../../artifacts/evidence/unific
 |---|---|
 | File APK | [FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk](../../artifacts/releases/FoodOrderNext-v2.0-unified-staging-arm64-x86_64.apk) |
 | Kích thước | `51.228.744 bytes` (~48,9 MB) |
-| APK SHA-256 | `f7fc96b70f9aaf6200b0a5ae2fa46bbacaa9d17465e6a3d830fc4c3d38ce76e5` |
+| APK SHA-256 | `0bd5742bd7e1d2b0068df80c7b8c29b7d05142e2d822f094ea034c8fc5aaa466` |
 | ABIs | `arm64-v8a`, `x86_64` |
 | Package / Version | `com.foodordernext.app` · `versionName=1.0`, `versionCode=1` |
 | Firebase Project | `foodordernext-staging` (`google-services.json` release gồm `3` OAuth client) |
-| Express API HTTPS | `https://foodordernext-api-staging.onrender.com/api/v1` |
+| Express API HTTPS | `https://foodordernext-staging-api.onrender.com/api/v1` (Render Oregon US West, `AI_PROVIDER=gemini`, `gemini-3.5-flash-lite`) |
 | Xác minh chữ ký (`apksigner verify`) | **PASS** (APK Signature Scheme v2 = `true`) |
 | Signing Cert SHA-256 | `4e5a11b46417abda0d544956ec3f313e28796f6a082c8559a01ac27caea6f128` |
 | Signing Cert SHA-1 | `2173b579e01aa8aca8d2fa95b6c3d938ecea4c37` |
@@ -43,7 +43,7 @@ Script: [android-unification-p7-staging.py](../../tests/e2e/android-unification-
 
 | Bộ kiểm thử | Kết quả mới nhất | Bằng chứng |
 |---|---|---|
-| Unit Backend + Contracts + Migration/Seed (`npm test`) | **55/55 PASS** | Chạy sau chỉnh sửa cuối cùng (P6) |
+| Unit Backend + Contracts + Migration/Seed (`npm test`) | **56/56 PASS** | Đã bổ sung nhà cung cấp `AI_PROVIDER=gemini` (`D57`) và kiểm chứng live trên Render Oregon (`generatedBy: MODEL`, `292` in / `13` out tokens) |
 | Mobile Jest (`apps/mobile`) | **9/9 suites · 55/55 PASS** | Đã thêm test `OrderHistoryScreen`, `MenuAssistant` song ngữ, chấm đỏ `OperationsHome` và đồng bộ độ lệch đồng hồ GPS (`clientCore.test.js`) |
 | ESLint các file sửa trong P4–P7 | **0 lỗi** | Chạy sau chỉnh sửa cuối cùng (bao gồm `clientCore.js`, `deliveryTracking.js`, `ShopScreens.jsx`) |
 | Kiểm chứng GPS foreground live trên `foodordernext-staging` | **PASS** | Driver bấm `Chia sẻ vị trí` ghi `orders/8XKe1dmhX8UQMAqoPLjx/deliveryTracking/current` (`HTTP 200`, `11.0542, 106.6678`, sai số `5 m`, `p7-11a-driver-gps-shared.png`) → Khách hàng mở `Theo dõi giao món` thấy ghim tài xế trên sơ đồ (`p7-11b-customer-gps-map.png`) |
